@@ -1,7 +1,7 @@
 # AnemIA v2: análisis y plan maestro para la evolución distribuida
 
 > Documento de continuidad técnica para el curso de Sistemas Distribuidos.  
-> Estado del análisis: 2026-11-08.  
+> Estado del análisis: 2026-11-27.
 > Alcance: describir la versión funcional actual, precisar qué debe distribuirse y dejar una ruta de implementación verificable.  
 > Este documento **no implica que la arquitectura propuesta ya esté implementada**.
 
@@ -14,7 +14,7 @@ Este archivo debe ser el punto de partida de cualquier persona o IA que continú
 1. Leer completamente este documento.
 2. Verificar `git status --short --branch`, `git tag --list` y `git log --oneline --decorate -10`.
 3. Confirmar que el tag histórico `anemia-v1-original` sigue apuntando a `fa35893`.
-4. Crear la rama de v2 **desde el `main` corregido**, no desde el tag histórico. En el momento de este análisis, `main` apunta a `e965042`.
+4. Continuar en `feature/anemIA-v2-distribuido`, creada desde el `main` corregido. Al 2026-11-27, `main`, `origin/main` y la rama v2 apuntan a `9b2d693`.
 5. No modificar ni mover el tag `anemia-v1-original`.
 6. No incluir `.env`, credenciales, datos clínicos reales ni artefactos privados en commits o imágenes públicas.
 7. Implementar por fases y mantener la interfaz pública de la v1 mientras se extraen servicios.
@@ -24,17 +24,41 @@ Este archivo debe ser el punto de partida de cualquier persona o IA que continú
 | Referencia | Commit | Significado |
 |---|---:|---|
 | `anemia-v1-original` | `fa35893` | Versión inicial preservada como referencia histórica. |
-| `main` | `e965042` | Línea base recomendada para v2; contiene ajustes posteriores de LIME, chat, `run_id` y archivos de despliegue. |
+| `main` | `9b2d693` | Línea base actual; añade este plan a las correcciones y archivos de despliegue de `e965042`. |
+| `feature/anemIA-v2-distribuido` | `9b2d693` | Rama activa para implementar v2. Todavía no contiene extracción de servicios. |
 
-**Regla importante:** el tag original no contiene todas las correcciones posteriores. Volver a construir v2 directamente desde el tag haría perder cambios útiles. La rama nueva debería crearse desde el `main` verificado y registrar en su primer PR/commit el hash exacto de partida.
+**Regla importante:** el tag original no contiene todas las correcciones posteriores. Volver a construir v2 directamente desde el tag haría perder cambios útiles. La rama v2 ya fue creada desde el `main` verificado; no debe recrearse ni moverse el tag histórico.
 
-Comandos sugeridos, que deben ejecutarse solo cuando el equipo decida iniciar v2:
+Comandos de verificación al iniciar cada sesión:
 
 ```bash
 git status --short --branch
-git switch main
-git switch -c feature/anemia-v2-distributed
+git switch feature/anemIA-v2-distribuido
+git rev-parse --short HEAD
+git rev-parse --short 'anemia-v1-original^{}'
 ```
+
+### Alineación con el sílabo de Sistemas Distribuidos 2025-II
+
+La v2 se diseña expresamente para demostrar las competencias y contenidos del sílabo, no para acumular tecnologías sin necesidad.
+
+| Tema/competencia del sílabo | Evidencia prevista en AnemIA v2 | Prioridad |
+|---|---|---|
+| Arquitectura y transparencias | Diagramas v1/v2; el frontend mantiene un único punto de acceso aunque ML/XAI estén distribuidos | P0 |
+| Comunicación entre procesos | Gateway llama por REST/JSON a procesos independientes de ML y XAI | P0 |
+| Localización y servicios de nombramiento | DNS interno de Docker Compose resuelve `ml-service`, `xai-service` y `db` | P0 |
+| Web como middleware | FastAPI/HTTP coordina servicios heterogéneos Python/React/PostgreSQL | P0 |
+| Microservicios | Extracción justificada de ML y XAI, con contratos y despliegue independiente | P0 |
+| Intercambio de datos heterogéneos | JSON versionado en REST; SQL/TCP hacia PostgreSQL | P0 |
+| Web services REST/SOAP | REST es la decisión del MVP; SOAP se analiza y descarta por no aportar al caso | P0 |
+| Contenedores | Dockerfiles por servicio y Compose con red, DNS y health checks | P0 |
+| Middleware orientado a mensajes | RabbitMQ/Redis Streams se evalúa para XAI asíncrono, pero no es requisito del MVP | P2 |
+| Web de tiempo real/WebSockets | Se descarta en el MVP: no existe requisito de actualización bidireccional continua | P2 |
+| Cloud/Kubernetes | Se documenta como opción de despliegue posterior; Compose basta para la demostración local | P2 |
+| Transacciones/ACID | PostgreSQL conserva la persistencia transaccional; el gateway es propietario de las escrituras | P1 |
+| NoSQL/Big Data | Se descarta por falta de necesidad y volumen que lo justifique | P2 |
+
+La presentación final debe explicar tanto las tecnologías seleccionadas como las alternativas descartadas y su razón. Eso evidencia el rol de arquitectos de software solicitado por el curso.
 
 ---
 
@@ -304,6 +328,30 @@ Para una exposición pública, usar únicamente casos sintéticos/de ejemplo, bo
 4. Los estados de los seis agentes que ve la UI son representaciones del pipeline; en v2 deben reflejar resultados reales y no animaciones desconectadas de la ejecución.
 5. El PDF generado desde el cliente debe incluir `run_id`, versión del modelo, método XAI real y carácter académico del resultado.
 
+### 3.7 Defectos de corrección que deben resolverse antes de distribuir
+
+Distribuir el sistema sin corregir estos puntos solo replicaría errores entre más procesos. Constituyen una compuerta obligatoria anterior a las pruebas de paridad v1/v2.
+
+1. **Cortes clínicos de 6 a 23 meses.** `classify_anemia()` usa actualmente el corte de 24–59 meses para todos los menores de 60 meses. Debe aplicar: Normal `>= 10.5`, Leve `9.5–10.4`, Moderada `7.0–9.4`, Severa `< 7.0` para 6–23 meses; y conservar la banda distinta de 24–59 meses.
+2. **Ajuste por altitud.** La norma vigente aplica el ajuste desde 500 m s. n. m.; `altitude_adjustment()` hoy lo aplica para cualquier altitud positiva. Deben probarse explícitamente 499, 500 y 501 metros.
+3. **Dominio de edad.** La API acepta hasta 180 meses, pero los datasets de entrenamiento abarcan aproximadamente 6–60 meses. El MVP debe limitar el contrato al dominio entrenado o rechazar con claridad predicciones fuera de distribución.
+4. **SHAP multiclase.** Cuando SHAP devuelve un arreglo tridimensional, la implementación toma siempre la salida de la clase índice 0. Debe seleccionar la clase predicha y probar casos de cada una de las cuatro clases.
+5. **Concordancia normativa.** README, código, interfaz y reporte deben citar la misma norma vigente: OMS 2024, RM 251-2024-MINSA/NTS 213 y sus modificatorias aplicables. Debe eliminarse la referencia inconsistente a RM-258-2020.
+6. **Métricas reproducibles.** Existen cifras de Random Forest distintas entre el informe, `random_forest_metrics.json` y `comparison.json`. Se debe ejecutar un único entrenamiento reproducible, congelar semillas/versiones y regenerar tablas y matrices desde ese artefacto.
+7. **Valor de la línea base.** Como la etiqueta se deriva de edad y Hbc, la evaluación debe incluir la regla OMS/MINSA determinista y una línea base simple. No se afirmará que ML o la arquitectura multiagente superan a otros enfoques sin una comparación experimental.
+8. **Pruebas insuficientes.** Deben añadirse casos de límites clínicos, SHAP multiclase, fallbacks, contratos, persistencia y fallos distribuidos antes de usar casos golden.
+
+### 3.8 Correcciones de documentación y exposición
+
+1. El informe académico no debe usar DOI, volumen, páginas, fechas de aceptación ni metadata que impliquen una publicación inexistente. El DOI usado en la versión previa pertenece a otro artículo.
+2. Las estadísticas deben indicar año y metodología. En particular, no mezclar 43.1% nacional de 2023 con 51.9% rural de 2024, y distinguir la medición anterior de los resultados recalculados con OMS 2024/RM 251.
+3. Las referencias `[24]` y `[25]` citadas en el texto deben existir en la bibliografía o eliminarse.
+4. La descripción tecnológica debe usar nombres concretos: React/Webpack y FastAPI, no alternativas ambiguas como “React/Next.js” o “Flask/FastAPI”.
+5. La presentación final tendrá entre 5 y 10 diapositivas, incluyendo portada. No necesita una diapositiva exclusiva de agradecimiento.
+6. Cada diagrama y demostración debe distinguir `IMPLEMENTADO`, `PROPUESTA` y `TRABAJO FUTURO`.
+7. La exposición debe mostrar decisiones y trade-offs: por qué REST y Compose, por qué se extraen ML/XAI, y por qué RabbitMQ, WebSockets, NoSQL, blockchain y Kubernetes no son necesarios para el MVP.
+8. La evidencia final debe sustituir los resultados esperados por resultados medidos: contenedores activos, respuestas, `run_id`, `model_version`, instancia, latencias y comportamiento ante fallos.
+
 ---
 
 ## 4. OBJETIVOS DE ANEMIA V2
@@ -314,6 +362,7 @@ Transformar AnemIA en un prototipo distribuido demostrable que mantenga su funci
 
 ### 4.2 Objetivos técnicos verificables
 
+- La lógica clínica y XAI superan primero la compuerta de corrección de la sección 3.7.
 - ML y XAI corren en procesos/contenedores independientes del gateway.
 - Las llamadas se realizan por red con REST/JSON y contratos versionados.
 - Cada ejecución obtiene `run_id`/`trace_id` antes del primer paso y lo propaga a todos los servicios.
@@ -321,10 +370,11 @@ Transformar AnemIA en un prototipo distribuido demostrable que mantenga su funci
 - ML es stateless y admite al menos dos réplicas detrás de balanceo.
 - Un fallo de XAI no impide entregar la predicción; la respuesta indica degradación parcial.
 - Un fallo de ML sí detiene el diagnóstico y produce un error controlado, sin inventar resultado.
-- El gateway aplica timeouts, reintentos limitados solo donde sean seguros y circuit breaker básico.
+- El gateway aplica timeouts y reintentos limitados solo donde sean seguros. El circuit breaker es P1 y no bloquea el MVP.
 - Hay liveness/readiness independientes y logs estructurados por servicio.
 - PostgreSQL mantiene trazabilidad de cada ejecución y sus estados.
 - La v1 permanece recuperable por tag y la interfaz pública principal sigue compatible durante la migración.
+- La demostración evidencia comunicación entre procesos, DNS, REST/JSON, contenedores, fallo parcial y recuperación, alineados con el sílabo.
 
 ### 4.3 No objetivos del primer MVP
 
@@ -780,94 +830,140 @@ Evitar que `gateway` importe directamente el código ejecutable de ML/XAI. Los p
 
 ## 13. PLAN DE IMPLEMENTACIÓN POR FASES
 
-### Fase 0 — Congelar y medir la línea base
+Las fases son acumulativas. No se inicia la extracción de servicios hasta superar la compuerta de corrección funcional. Cada fase debe terminar con un commit verificable, pruebas y actualización del diagrama/contrato afectado.
 
-Entregables:
+### Fase 0 — Línea base y preparación del entorno
 
-- rama v2 creada desde `main` corregido;
-- tag original verificado e intacto;
-- tests actuales en verde;
-- conjunto de casos “golden” sintéticos con respuestas esperadas;
-- medidas de latencia/memoria para `/predict`, SHAP, LIME y `/agents/run`;
-- hashes de los artefactos actuales;
-- diagrama v1 confirmado.
+**Estado actual:** parcialmente completada.
 
-Criterio de salida: la v1 puede reconstruirse y sus resultados principales están registrados para comparar.
+Tareas:
 
-### Fase 1 — Contratos y trazabilidad sin distribuir todavía
+- [x] rama `feature/anemIA-v2-distribuido` creada desde `main`;
+- [x] tag `anemia-v1-original` verificado en `fa35893`;
+- [ ] instalar el entorno reproducible desde `uv.lock`/requisitos y ejecutar la suite existente;
+- [ ] registrar versiones de Python, Node, Docker y librerías ML/XAI;
+- [ ] crear un inventario de endpoints, contenedores y contratos v1;
+- [ ] medir latencia y memoria de `/predict`, SHAP, LIME y `/agents/run`;
+- [ ] calcular checksums de datasets y artefactos;
+- [ ] confirmar el diagrama de procesos v1.
 
-Cambios:
+**Criterio de salida:** la v1 se reconstruye desde cero, sus pruebas se ejecutan y existe una medición de referencia.
 
-- generar UUID completo antes del pipeline;
-- agregar `trace_id`, `model_version` y `service_version`;
-- definir modelos Pydantic compartidos;
-- separar liveness/readiness;
-- logs JSON;
-- corregir propagación del error original;
-- preparar migración de BD e idempotencia.
+### Fase 1 — Compuerta de corrección clínica, ML y XAI
 
-Criterio de salida: la v1 sigue funcionando, pero ya usa contratos que después cruzarán la red.
+Tareas:
 
-### Fase 2 — Extraer `ml-service`
+- [ ] corregir bandas OMS/MINSA de 6–23 y 24–59 meses;
+- [ ] aplicar ajuste de altitud desde 500 m s. n. m.;
+- [ ] restringir o declarar el dominio de edad soportado;
+- [ ] corregir SHAP multiclase para usar la clase predicha;
+- [ ] añadir pruebas de frontera y concordancia dataset/regla;
+- [ ] añadir línea base determinista OMS/MINSA a la evaluación;
+- [ ] regenerar métricas y figuras desde una ejecución reproducible;
+- [ ] unificar normativa y terminología en README, API y UI;
+- [ ] crear casos golden sintéticos solo después de estas correcciones.
 
-Cambios:
+**Criterio de salida:** lógica clínica, predicción y explicación tienen pruebas verdes; los casos golden representan el comportamiento corregido, no los defectos históricos.
 
-- crear FastAPI interno para ML;
-- mover carga e inferencia;
-- eliminar entrenamiento de startup/request;
-- empaquetar artefactos versionados;
-- cliente HTTP en gateway con timeout/reintento;
-- pruebas de contrato y paridad;
-- Compose con health/readiness.
+### Fase 2 — Contratos, identidad y observabilidad mínima dentro del monolito
 
-Criterio de salida: apagar `ml-service` produce un error controlado; levantarlo recupera el flujo sin reiniciar todo el sistema.
+Tareas:
 
-### Fase 3 — Extraer `xai-service`
+- [ ] generar UUID completo (`run_id`) antes del primer paso;
+- [ ] propagar `trace_id`, `run_id`, `service_version`, `model_version` e `instance_id`;
+- [ ] definir contratos Pydantic versionados para gateway↔ML y gateway↔XAI;
+- [ ] definir códigos de error y estados `PENDING`, `IN_PROGRESS`, `COMPLETED`, `DEGRADED`, `FAILED`;
+- [ ] separar `/health/live` y `/health/ready`;
+- [ ] emitir logs JSON correlacionados sin datos clínicos completos;
+- [ ] corregir la propagación del error original del pipeline;
+- [ ] preparar migración de BD para `run_id`, versiones y estados;
+- [ ] mantener `/agents/run` compatible.
 
-Cambios:
+**Criterio de salida:** la v1 sigue operativa, pero usa los mismos contratos y metadatos que luego cruzarán la red.
 
-- mover SHAP/LIME;
-- asegurar modelo/checksum idéntico al de ML;
-- cachear SHAP global y explicador LIME cuando sea seguro;
-- limitar concurrencia;
-- degradación parcial explícita;
-- pruebas del fallback real.
+### Fase 3 — Extraer `ml-service`
 
-Criterio de salida: con XAI apagado aún se entrega predicción y se informa que la explicación no está disponible.
+Tareas:
 
-### Fase 4 — Escalado y balanceo de ML
+- [ ] crear `services/ml_service` con FastAPI y Dockerfile propios;
+- [ ] exponer `/v1/predict`, `/v1/models` y health/readiness;
+- [ ] mover inferencia y carga de artefactos sin permitir entrenamiento en request/startup normal;
+- [ ] crear manifiesto con checksum, clases, features, preprocesador y versiones;
+- [ ] reemplazar la importación directa en el gateway por un cliente HTTP;
+- [ ] configurar DNS de Compose, timeout de conexión/lectura y un reintento seguro;
+- [ ] añadir pruebas unitarias, de contrato y paridad con los casos golden;
+- [ ] demostrar caída total de ML con error controlado y recuperación sin reiniciar el gateway.
 
-Cambios:
+**Criterio de salida:** ML corre en otro proceso/contenedor y el gateway no importa su implementación. La predicción conserva paridad y el fallo de ML nunca fabrica un resultado.
 
-- dos réplicas ML;
-- balanceador Nginx/Traefik o mecanismo equivalente;
-- `instance_id` en respuestas/logs;
-- prueba concurrente y demostración de distribución entre réplicas;
-- prueba de caída de una réplica.
+### Fase 4 — Extraer `xai-service` y degradación parcial
 
-Criterio de salida: las solicitudes aparecen en ambas instancias y el sistema sigue respondiendo al detener una.
+Tareas:
 
-### Fase 5 — Observabilidad y seguridad de demo
+- [ ] crear `services/xai_service` con FastAPI y Dockerfile propios;
+- [ ] exponer `/v1/explanations` y health/readiness;
+- [ ] cargar el mismo artefacto inmutable y verificar `model_version`/checksum;
+- [ ] devolver por separado método solicitado y método efectivo;
+- [ ] cachear SHAP global y reutilizar el explicador LIME cuando sea seguro;
+- [ ] limitar tiempo y concurrencia de XAI;
+- [ ] implementar timeout y estado `XAI_DEGRADED` en el gateway;
+- [ ] demostrar que la predicción continúa cuando XAI está apagado y que se recupera al levantarlo.
 
-Cambios:
+**Criterio de salida:** XAI es un proceso independiente y no crítico; una caída se refleja como degradación explícita sin perder la predicción.
 
-- métricas, dashboard y trazas;
-- rate limiting;
-- protección de endpoints de logs/dashboard;
-- sanitización y retención;
-- limpieza de historial del navegador;
-- documentación operativa.
+### Fase 5 — Composición distribuida, DNS y persistencia
 
-Criterio de salida: una ejecución puede seguirse de extremo a extremo y una falla puede diagnosticarse por logs/métricas.
+Tareas:
 
-### Fase 6 — Opcionales posteriores
+- [ ] consolidar Compose con `frontend`, `gateway`, `ml-service`, `xai-service` y `db`;
+- [ ] añadir redes internas, nombres de servicio y health checks;
+- [ ] publicar solo frontend/gateway; mantener ML, XAI y BD en red interna;
+- [ ] hacer que el gateway sea el único escritor de la BD clínica;
+- [ ] persistir estados y versiones correlacionados por `run_id`;
+- [ ] probar arranque limpio, orden de readiness, reinicios y volumen persistente;
+- [ ] documentar transparencia de acceso y ubicación.
 
-- cola para XAI asíncrono;
-- registry/almacenamiento de modelos;
+**Criterio de salida:** `docker compose ps` muestra cinco componentes funcionales; una ejecución completa atraviesa procesos distintos mediante REST/JSON y DNS interno.
+
+### Fase 6 — Réplicas, balanceo y tolerancia a fallos
+
+Tareas:
+
+- [ ] ejecutar dos réplicas de `ml-service`;
+- [ ] incorporar Nginx/Traefik interno o un mecanismo de balanceo medible;
+- [ ] registrar `instance_id` en respuestas y logs;
+- [ ] medir distribución de solicitudes con una carga controlada;
+- [ ] detener una réplica y demostrar continuidad;
+- [ ] probar timeout, respuesta inválida, versión incompatible y recuperación;
+- [ ] medir p50/p95/p99, throughput y memoria con una y dos réplicas.
+
+**Criterio de salida:** ambas réplicas atienden tráfico y la caída de una no interrumpe el diagnóstico.
+
+### Fase 7 — Seguridad, operación y evidencia final
+
+Tareas:
+
+- [ ] proteger `/agents/logs` y `/dashboard` o retirarlos de la exposición pública;
+- [ ] aplicar CORS cerrado, límites de request y rate limiting básico;
+- [ ] sanitizar errores y evitar datos clínicos completos en logs/Gemini;
+- [ ] añadir limpieza/retención del historial de demo;
+- [ ] generar un script de demostración repetible y capturar evidencia;
+- [ ] corregir informe, referencias, estadísticas y metadata editorial;
+- [ ] producir una presentación final de 5–10 diapositivas con resultados medidos;
+- [ ] ensayar una exposición de 15 minutos con un único presentador.
+
+**Criterio de salida:** la demostración puede repetirse desde cero, muestra fallos y recuperación, y la documentación describe únicamente lo implementado.
+
+### Fase 8 — Opcionales posteriores, no bloqueantes
+
+- OpenTelemetry con collector y visualizador de trazas;
+- RabbitMQ/Redis Streams para XAI asíncrono si las mediciones justifican una cola;
+- model registry/almacenamiento externo de artefactos;
 - despliegue cloud;
-- Kubernetes si existe necesidad de orquestación real;
+- Kubernetes cuando exista una necesidad real de orquestación;
 - CI/CD con escaneo, contratos y rollback automático;
-- canary de una nueva versión de modelo.
+- canary o blue/green de una nueva versión del modelo;
+- WebSockets únicamente si se implementan trabajos asíncronos con progreso en tiempo real.
 
 ---
 
@@ -875,8 +971,13 @@ Criterio de salida: una ejecución puede seguirse de extremo a extremo y una fal
 
 ### P0 — imprescindible
 
-- [ ] Crear rama v2 desde el `main` corregido.
-- [ ] Añadir casos golden y pruebas de paridad v1/v2.
+- [x] Crear rama v2 desde el `main` corregido.
+- [ ] Instalar el entorno reproducible y dejar pruebas actuales en verde.
+- [ ] Corregir bandas clínicas por edad y umbral de altitud.
+- [ ] Corregir SHAP multiclase.
+- [ ] Restringir/declarar el dominio de entrada soportado.
+- [ ] Regenerar métricas reproducibles y añadir línea base normativa.
+- [ ] Añadir casos golden después de las correcciones y pruebas de paridad v1/v2.
 - [ ] Versionar contratos internos.
 - [ ] Generar `run_id` antes de orquestar y propagarlo.
 - [ ] Introducir `model_version` verificable.
@@ -889,6 +990,8 @@ Criterio de salida: una ejecución puede seguirse de extremo a extremo y una fal
 - [ ] Añadir health/readiness reales.
 - [ ] Probar caída y recuperación de servicios.
 - [ ] Mantener compatibilidad de `/agents/run`.
+- [ ] Crear Compose de cinco servicios con DNS y red interna.
+- [ ] Actualizar informe y exposición sin afirmaciones no demostradas.
 
 ### P1 — muy recomendable
 
@@ -902,6 +1005,7 @@ Criterio de salida: una ejecución puede seguirse de extremo a extremo y una fal
 - [ ] Guardar métodos XAI reales y estados separados.
 - [ ] Cachear SHAP global por versión.
 - [ ] Recuperar el reporte del chat por `run_id` en servidor.
+- [ ] Medir latencia p50/p95/p99 y recursos.
 
 ### P2 — evolución
 
@@ -911,6 +1015,27 @@ Criterio de salida: una ejecución puede seguirse de extremo a extremo y una fal
 - [ ] Despliegue orquestado en nube/Kubernetes.
 - [ ] Canary/blue-green de modelos.
 - [ ] Pruebas de caos automatizadas.
+- [ ] WebSockets para progreso asíncrono, solo si se incorpora cola.
+
+### 14.1 Cola de arranque lista para ejecutar
+
+Este es el orden de trabajo inmediato. No iniciar la extracción distribuida antes de cerrar los tres primeros commits: hacerlo propagaría errores clínicos y de explicabilidad a varios servicios.
+
+| Orden | Commit sugerido | Entregable verificable | Dependencias |
+|---:|---|---|---|
+| 1 | `fix(clinical): align age bands and altitude threshold` | bandas 6–23/24–59 meses, ajuste desde 500 m y dominio de edad declarado | ninguna |
+| 2 | `fix(xai): select predicted class in multiclass shap` | SHAP local usa la clase predicha en todos los formatos soportados | commit 1 para casos integrados |
+| 3 | `test(baseline): add clinical and xai golden cases` | fronteras, concordancia de etiquetas, regresión y línea base OMS/MINSA | commits 1–2 |
+| 4 | `chore(reproducibility): regenerate metrics and manifests` | métricas/figuras únicas, hashes de datos/modelos y versiones registradas | commit 3 |
+| 5 | `feat(contracts): version internal service schemas` | contratos gateway↔ML↔XAI, errores y estados documentados | commit 3 |
+| 6 | `feat(tracing): propagate run and model identities` | `run_id`, `trace_id`, `model_version`, `service_version`, `instance_id` y migración | commit 5 |
+| 7 | `feat(ml-service): extract inference behind rest` | servicio ML independiente, manifiesto, health/readiness y paridad | commits 4–6 |
+| 8 | `feat(xai-service): extract explainers behind rest` | servicio XAI independiente, versión coherente y degradación controlada | commits 4–7 |
+| 9 | `feat(compose): add distributed five-service topology` | Compose, DNS interno, redes, health checks y persistencia | commits 7–8 |
+| 10 | `feat(resilience): add ml replicas and failure evidence` | balanceo, `instance_id`, pruebas de caída/recuperación y percentiles | commit 9 |
+| 11 | `docs(final): align report and presentation with evidence` | informe corregido, matriz implementado/propuesto/futuro y 5–10 diapositivas | evidencia de commits 1–10 |
+
+**Primera sesión recomendada:** ejecutar la Fase 0, abrir los commits 1–3 y no tocar aún Docker/servicios. La primera decisión de implementación es convertir las tablas clínicas corregidas en una única fuente versionada reutilizable, sin duplicarlas entre gateway, ML y pruebas.
 
 ---
 
@@ -918,7 +1043,13 @@ Criterio de salida: una ejecución puede seguirse de extremo a extremo y una fal
 
 ### 15.1 Unitarias
 
-- corrección por altitud y clasificación clínica;
+- clasificación en las fronteras de 6–23 meses: Hbc `10.49/10.50`, `9.49/9.50` y `6.99/7.00`;
+- clasificación en las fronteras de 24–59 meses: Hbc `10.99/11.00`, `9.99/10.00` y `6.99/7.00`;
+- cambio de banda exactamente al pasar de `23.99` a `24.00` meses;
+- ajuste de altitud en `499`, `500` y `501` m s. n. m.;
+- rechazo o manejo explícito de edades fuera del dominio declarado;
+- concordancia entre etiqueta del dataset y regla clínica corregida;
+- selección de la clase predicha en cada forma de salida multiclase de SHAP;
 - validación de contratos;
 - mapeo de clases/probabilidades;
 - generación/propagación de IDs;
@@ -996,20 +1127,26 @@ Herramientas posibles: `pytest`, `httpx`, k6/Locust, `docker stats`, métricas d
 
 La v2 puede considerarse distribuida y demostrable cuando:
 
-1. `docker compose ps` muestra al menos frontend, gateway, ML, XAI y PostgreSQL.
-2. ML y XAI tienen procesos, puertos internos, health checks y Dockerfiles propios.
-3. El gateway los llama por red; no importa sus funciones de inferencia/explicabilidad.
-4. Una evaluación correcta conserva los resultados funcionales de la v1.
-5. La respuesta y logs muestran `run_id`, `model_version` e instancia.
-6. Se observan solicitudes en dos réplicas ML o se justifica por qué el MVP usa una.
-7. Al apagar XAI, la predicción sigue disponible con estado degradado.
-8. Al apagar una réplica ML, el balanceador continúa con la otra.
-9. Al apagar ML por completo, el gateway responde un error claro y no fabrica diagnóstico.
-10. Al no configurar Gemini, el fallback funciona y se identifica.
-11. Los datos persistidos pueden correlacionarse con el mismo `run_id`.
-12. No hay credenciales ni datos clínicos reales en Git, logs o la demostración.
-13. Existe evidencia de pruebas de contrato, integración y fallo.
-14. Se puede volver a la v1 usando la referencia Git preservada.
+1. La compuerta de corrección clínica/ML/XAI está verde y las métricas se pueden regenerar con hashes y versiones registrados.
+2. `docker compose ps` muestra al menos frontend, gateway, ML, XAI y PostgreSQL.
+3. ML y XAI tienen procesos, puertos internos, health checks y Dockerfiles propios.
+4. El gateway los llama por REST/JSON y nombres DNS; no importa sus funciones de inferencia/explicabilidad.
+5. Una evaluación correcta conserva los resultados de la línea base v1 corregida, no los defectos históricos.
+6. La respuesta y logs muestran `run_id`, `model_version`, `service_version` e `instance_id`.
+7. Se observan solicitudes en dos réplicas ML o se justifica por qué el MVP usa una.
+8. Al apagar XAI, la predicción sigue disponible con estado degradado.
+9. Al apagar una réplica ML, el balanceador continúa con la otra.
+10. Al apagar ML por completo, el gateway responde un error claro y no fabrica diagnóstico.
+11. Al no configurar Gemini, el fallback funciona y se identifica.
+12. Los datos persistidos pueden correlacionarse con el mismo `run_id`.
+13. No hay credenciales ni datos clínicos reales en Git, logs o la demostración.
+14. Existe evidencia de pruebas de contrato, integración, carga y fallo distribuido.
+15. Se puede volver a la v1 usando la referencia Git preservada.
+16. La exposición identifica con claridad qué está implementado, qué fue solo evaluado y qué queda como futuro.
+17. El informe ya no contiene DOI ajeno, referencias ausentes, estadísticas incompatibles ni tecnologías contradictorias.
+18. La presentación final tiene entre 5 y 10 diapositivas, cabe en 15 minutos y muestra arquitectura, decisiones y evidencia medida.
+
+Estos criterios cubren la evidencia central del sílabo: arquitectura y transparencias, comunicación entre procesos, nombres/DNS, middleware web, REST/JSON, microservicios, persistencia transaccional y contenedores. RabbitMQ, WebSockets, nube, Kubernetes, NoSQL y Big Data no son criterios de aceptación porque fueron evaluados y descartados o aplazados con justificación.
 
 ### Guion técnico corto sugerido
 
