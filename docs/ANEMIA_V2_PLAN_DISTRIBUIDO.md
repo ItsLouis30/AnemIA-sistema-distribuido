@@ -851,7 +851,7 @@ Tareas:
 
 ### Fase 1 — Compuerta de corrección clínica, ML y XAI
 
-**Estado actual:** en progreso. Evidencia y pendientes: `docs/ANEMIA_V2_FASE1_AVANCE.md`.
+**Estado actual:** completada el 2026-11-27. Evidencia: `docs/ANEMIA_V2_FASE1_AVANCE.md` y `docs/evidence/phase1/`.
 
 Tareas:
 
@@ -859,11 +859,11 @@ Tareas:
 - [x] aplicar ajuste de altitud desde 500 m s. n. m.;
 - [x] restringir o declarar el dominio de edad soportado;
 - [x] corregir SHAP multiclase para usar la clase predicha;
-- [ ] añadir pruebas de frontera y concordancia dataset/regla;
-- [ ] añadir línea base determinista OMS/MINSA a la evaluación;
-- [ ] regenerar métricas y figuras desde una ejecución reproducible;
-- [ ] unificar normativa y terminología en README, API y UI;
-- [ ] crear casos golden sintéticos solo después de estas correcciones.
+- [x] añadir pruebas de frontera y concordancia dataset/regla;
+- [x] añadir línea base determinista OMS/MINSA a la evaluación;
+- [x] regenerar métricas y figuras desde una ejecución reproducible de los artefactos guardados;
+- [x] unificar normativa y terminología en README, API y UI;
+- [x] crear casos golden sintéticos solo después de estas correcciones.
 
 **Criterio de salida:** lógica clínica, predicción y explicación tienen pruebas verdes; los casos golden representan el comportamiento corregido, no los defectos históricos.
 

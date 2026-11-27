@@ -8,6 +8,8 @@
 
 Sistema de apoyo a la decisión clínica que combina **Machine Learning** e **IA explicable (XAI)** para estimar la severidad de anemia infantil en la región de **Puno, Perú**, aplicando la corrección de hemoglobina por altitud (OMS 2024 / NTS 213-MINSA, RM 251-2024 y modificatoria RM 429-2024). El prototipo admite edades de 6 a menos de 60 meses.
 
+La comparación reproducible de la regla normativa, Random Forest y XGBoost sobre el mismo test temporal está en [`docs/ANEMIA_V2_FASE1_AVANCE.md`](docs/ANEMIA_V2_FASE1_AVANCE.md). Se regenera con `python -m ml.evaluate_phase1`; las etiquetas del dataset derivan de edad y hemoglobina corregida, por lo que las métricas del ML no demuestran ventaja clínica sobre la regla.
+
 ![React](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)

@@ -37,6 +37,17 @@ def load_year_split(train_paths: List[str], test_paths: List[str],
     Devuelve `(X_train, X_test, y_train, y_test)` con las etiquetas ya
     codificadas por `label_encoder`.
     """
+    df_train, df_test = load_year_frames(train_paths, test_paths)
+
+    X_train, y_train_raw = split_xy(df_train)
+    X_test, y_test_raw = split_xy(df_test)
+    y_train = label_encoder.transform(y_train_raw)
+    y_test = label_encoder.transform(y_test_raw)
+    return X_train, X_test, y_train, y_test
+
+
+def load_year_frames(train_paths: List[str], test_paths: List[str]) -> Tuple:
+    """Entrega las mismas filas del split temporal, incluyendo Hbc y etiquetas."""
     df_train = load_datasets(train_paths)
     df_test = load_datasets(test_paths)
 
@@ -51,11 +62,7 @@ def load_year_split(train_paths: List[str], test_paths: List[str],
         f"({before - len(df_test)} solapadas con train eliminadas)"
     )
 
-    X_train, y_train_raw = split_xy(df_train)
-    X_test, y_test_raw = split_xy(df_test)
-    y_train = label_encoder.transform(y_train_raw)
-    y_test = label_encoder.transform(y_test_raw)
-    return X_train, X_test, y_train, y_test
+    return df_train, df_test
 
 
 def build_smote_pipeline(estimator, random_state: int = 42) -> ImbPipeline:
