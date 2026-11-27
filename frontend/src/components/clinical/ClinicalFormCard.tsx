@@ -46,7 +46,7 @@ export default function ClinicalFormCard({ value, onChange, onSubmit, onLoadExam
     const errs: string[] = []
     if (!value.Prov_EESS) errs.push('Provincia EESS')
     if (!value.Dist_EESS) errs.push('Distrito EESS')
-    if (!value.EdadMeses || value.EdadMeses <= 0) errs.push('Edad en meses')
+    if (value.EdadMeses < 6 || value.EdadMeses >= 60) errs.push('Edad: de 6 a menos de 60 meses')
     if (!value.Hemoglobina || value.Hemoglobina <= 0) errs.push('Hemoglobina')
     if (!value.ProvinciaREN) errs.push('Provincia REN')
     if (!value.DistritoREN) errs.push('Distrito REN')
@@ -104,7 +104,7 @@ export default function ClinicalFormCard({ value, onChange, onSubmit, onLoadExam
               <option value="M">Masculino (M)</option>
             </select>
           </div>
-          <InputField label="Edad (meses)" value={value.EdadMeses} onChange={(v) => onChange({ EdadMeses: parseFloat(v) || 0 })} type="number" step="0.01" placeholder="ej. 53.62" disabled={loading} mono />
+          <InputField label="Edad (meses, 6 a <60)" value={value.EdadMeses} onChange={(v) => onChange({ EdadMeses: parseFloat(v) || 0 })} type="number" step="0.01" placeholder="ej. 53.62" disabled={loading} mono />
         </div>
 
         <SectionTitle icon={Shield} text="Programas y controles sociales" />

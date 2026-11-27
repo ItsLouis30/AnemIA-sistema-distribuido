@@ -4,7 +4,7 @@ ml/preprocessing_pipeline.py
 Núcleo clínico-contextual y de preprocesamiento de AnemIA.
 
 Es la ÚNICA fuente de verdad para:
-  * La corrección de hemoglobina por altitud (OMS 2024 / RM-258-2020-MINSA).
+  * La corrección de hemoglobina por altitud (OMS 2024 / NTS 213-MINSA).
   * La clasificación diagnóstica por puntos de corte OMS.
   * El esquema de features y el `ColumnTransformer` de scikit-learn.
 
@@ -51,6 +51,10 @@ DX_LABELS_ES = {
     "AnemiaSevera": "Anemia Severa",
 }
 
+MIN_AGE_MONTHS = 6.0
+MAX_AGE_MONTHS_EXCLUSIVE = 60.0
+ALTITUDE_ADJUSTMENT_MIN_M = 500.0
+
 
 # ════════════════════════════════════════════════════════════════════
 #  1. Corrección de hemoglobina por altitud (OMS 2024 / MINSA)
@@ -75,7 +79,7 @@ def altitude_adjustment(altitude_m: float) -> float:
     con la altitud. Coincide con la corrección usada para generar `Hbc` en
     el dataset de entrenamiento.
     """
-    if altitude_m is None or altitude_m <= 0:
+    if altitude_m is None or altitude_m < ALTITUDE_ADJUSTMENT_MIN_M:
         return 0.0
     h = altitude_m / 1000.0
     return _ALT_COEF_QUAD * h * h + _ALT_COEF_LIN * h
@@ -108,10 +112,12 @@ _RISK_BY_CODE = {
 
 def classify_anemia(hbc: float, edad_meses: float) -> Diagnosis:
     """Clasifica según Hbc y edad usando los cortes OMS por grupo etario."""
-    if edad_meses < 60:          # < 5 años
+    if not MIN_AGE_MONTHS <= edad_meses < MAX_AGE_MONTHS_EXCLUSIVE:
+        raise ValueError("AnemIA solo admite edades de 6 a menos de 60 meses.")
+    if edad_meses < 24:
+        normal, leve, moderada = 10.5, 9.5, 7.0
+    else:
         normal, leve, moderada = 11.0, 10.0, 7.0
-    else:                        # 5 - 11 años
-        normal, leve, moderada = 11.5, 11.0, 8.0
 
     if hbc >= normal:
         code = "Normal"

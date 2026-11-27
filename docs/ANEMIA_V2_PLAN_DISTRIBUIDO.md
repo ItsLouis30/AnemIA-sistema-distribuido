@@ -851,12 +851,14 @@ Tareas:
 
 ### Fase 1 — Compuerta de corrección clínica, ML y XAI
 
+**Estado actual:** en progreso. Evidencia y pendientes: `docs/ANEMIA_V2_FASE1_AVANCE.md`.
+
 Tareas:
 
-- [ ] corregir bandas OMS/MINSA de 6–23 y 24–59 meses;
-- [ ] aplicar ajuste de altitud desde 500 m s. n. m.;
-- [ ] restringir o declarar el dominio de edad soportado;
-- [ ] corregir SHAP multiclase para usar la clase predicha;
+- [x] corregir bandas OMS/MINSA de 6–23 y 24–59 meses;
+- [x] aplicar ajuste de altitud desde 500 m s. n. m.;
+- [x] restringir o declarar el dominio de edad soportado;
+- [x] corregir SHAP multiclase para usar la clase predicha;
 - [ ] añadir pruebas de frontera y concordancia dataset/regla;
 - [ ] añadir línea base determinista OMS/MINSA a la evaluación;
 - [ ] regenerar métricas y figuras desde una ejecución reproducible;

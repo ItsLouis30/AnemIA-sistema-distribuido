@@ -25,6 +25,13 @@ def test_health():
     assert r.json()["status"] == "ok"
 
 
+@pytest.mark.parametrize("age", [5.99, 60, 180])
+def test_predict_rejects_out_of_domain_age(age):
+    case = {**EXAMPLE_CASE, "EdadMeses": age}
+    r = client.post("/predict", json={"case": case, "model": "random_forest"})
+    assert r.status_code == 422
+
+
 @pytest.mark.slow
 def test_predict():
     r = client.post("/predict", json={"case": EXAMPLE_CASE, "model": "random_forest"})

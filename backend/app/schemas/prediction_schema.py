@@ -18,7 +18,7 @@ class CaseInput(BaseModel):
     Prov_EESS: Optional[str] = Field(default=None, description="Provincia del EESS")
     Dist_EESS: Optional[str] = Field(default=None, description="Distrito del EESS")
     Sexo: Literal["F", "M"] = "F"
-    EdadMeses: float = Field(..., gt=0, le=180)
+    EdadMeses: float = Field(..., ge=6, lt=60, description="Dominio entrenado: 6 a menos de 60 meses")
     Juntos: int = 0
     SIS: int = 0
     Qaliwarma: int = 0

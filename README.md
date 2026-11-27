@@ -6,7 +6,7 @@
 
 **Asistente clínico multiagente para el diagnóstico de anemia infantil en zonas altoandinas**
 
-Sistema de apoyo a la decisión clínica que combina **Machine Learning** e **IA explicable (XAI)** para estimar la severidad de anemia infantil en la región de **Puno, Perú**, aplicando la corrección de hemoglobina por altitud (OMS 2024 / RM-258-2020-MINSA).
+Sistema de apoyo a la decisión clínica que combina **Machine Learning** e **IA explicable (XAI)** para estimar la severidad de anemia infantil en la región de **Puno, Perú**, aplicando la corrección de hemoglobina por altitud (OMS 2024 / NTS 213-MINSA, RM 251-2024 y modificatoria RM 429-2024). El prototipo admite edades de 6 a menos de 60 meses.
 
 ![React](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)

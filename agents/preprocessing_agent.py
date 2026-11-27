@@ -35,5 +35,5 @@ class PreprocessingAgent(Agent):
             "altitude_m": altitude,
             "adjustment": round(adjustment, 2),
             "hbc": hbc,
-            "normative_framework": "OMS 2024 / RM-258-2020-MINSA",
+            "normative_framework": "OMS 2024 / NTS 213-MINSA (RM 251-2024 y RM 429-2024)",
         }

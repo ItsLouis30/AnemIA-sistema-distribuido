@@ -10,7 +10,7 @@ from typing import Any, Dict
 from agents.base import Agent
 
 REQUIRED_NUMERIC = {
-    "EdadMeses": (0, 180),
+    "EdadMeses": (6, 60),
     "Hemoglobina": (0, 25),
     "AlturaREN": (0, 6000),
 }
@@ -36,8 +36,10 @@ class DataAgent(Agent):
             except (TypeError, ValueError):
                 errors.append(f"'{field}' debe ser numérico.")
                 continue
-            if not (lo < num <= hi):
-                errors.append(f"'{field}'={num} fuera de rango ({lo}, {hi}].")
+            valid = lo <= num < hi if field == "EdadMeses" else lo < num <= hi
+            if not valid:
+                bounds = f"[{lo}, {hi})" if field == "EdadMeses" else f"({lo}, {hi}]"
+                errors.append(f"'{field}'={num} fuera de rango {bounds}.")
             case[field] = num
 
         for field in REQUIRED_STR:

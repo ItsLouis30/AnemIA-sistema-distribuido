@@ -69,7 +69,7 @@ function drawHeader(doc: JsPDF) {
   doc.setFontSize(8)
   setText(doc, [204, 251, 241])
   doc.text('Sistema Multiagente · Diagnóstico de Anemia Infantil', M, 17.5)
-  doc.text('Región Puno, Perú · OMS 2024 / RM-258-2020-MINSA', M, 21.5)
+  doc.text('Región Puno, Perú · OMS 2024 / NTS 213-MINSA', M, 21.5)
 
   // Etiqueta de documento (derecha)
   doc.setFont('helvetica', 'bold')

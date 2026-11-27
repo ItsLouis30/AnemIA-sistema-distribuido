@@ -29,6 +29,18 @@ def _split_pipeline(artifact):
     return preprocessor, model
 
 
+def _predicted_class_weights(shap_values, pred_idx: int) -> np.ndarray:
+    """Selecciona una muestra y la clase predicha en formatos SHAP multiclase."""
+    if isinstance(shap_values, list):
+        return np.asarray(shap_values[pred_idx])[0]
+    arr = np.asarray(shap_values)
+    if arr.ndim == 2:
+        return arr[0]
+    if arr.ndim == 3:
+        return arr[0, :, pred_idx]
+    raise ValueError(f"Forma SHAP no soportada: {arr.shape}")
+
+
 def global_importance(model_name: str = "random_forest", top_k: int = 6) -> List[Dict]:
     """Importancia global de variables a partir del modelo entrenado."""
     artifact = load_model(model_name)
@@ -57,13 +69,9 @@ def local_explanation(case: dict, model_name: str = "random_forest",
 
         explainer = shap.TreeExplainer(model)
         shap_values = explainer.shap_values(X_t)
-        # Para multiclase shap_values puede ser lista (una matriz por clase).
-        if isinstance(shap_values, list):
-            pred_idx = int(np.argmax(model.predict_proba(X_t)[0]))
-            row = np.asarray(shap_values[pred_idx])[0]
-        else:
-            arr = np.asarray(shap_values)
-            row = arr[0] if arr.ndim == 2 else arr[0, :, 0]
+        # SHAP puede devolver lista por clase o arreglo [muestra, feature, clase].
+        pred_idx = int(np.argmax(model.predict_proba(X_t)[0]))
+        row = _predicted_class_weights(shap_values, pred_idx)
         weights = np.abs(row)
     except Exception as exc:  # noqa: BLE001
         method = "feature_importances_fallback"
