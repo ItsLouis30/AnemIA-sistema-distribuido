@@ -37,8 +37,10 @@ class Orchestrator:
         ]
         self.monitoring = MonitoringAgent()
 
-    def run(self, case: Dict[str, Any], model: str = "random_forest") -> Dict[str, Any]:
-        context: Dict[str, Any] = {"case": dict(case), "model": model, "agent_logs": []}
+    def run(self, case: Dict[str, Any], model: str = "random_forest",
+            identity: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+        context: Dict[str, Any] = {"case": dict(case), "model": model, "agent_logs": [],
+                                   "identity": identity or {}}
 
         for agent in self.pipeline:
             log = agent.run(context)
@@ -54,7 +56,10 @@ class Orchestrator:
         return self._consolidate(context)
 
     def _record(self, context: Dict[str, Any], log: AgentLog) -> None:
+        identity = context.get("identity", {})
         context["agent_logs"].append({
+            "run_id": identity.get("run_id"),
+            "trace_id": identity.get("trace_id"),
             "agent": log.agent,
             "status": log.status,
             "elapsed_ms": log.elapsed_ms,
@@ -82,5 +87,8 @@ class Orchestrator:
             "recommendation": context.get("recommendation"),
             "monitoring": context.get("monitoring"),
             "agent_logs": context["agent_logs"],
-            "error": None if ok else context["agent_logs"][-1].get("message"),
+            "error": None if ok else next(
+                (log["message"] for log in context["agent_logs"] if log["status"] == "error"),
+                "No se obtuvo predicción"),
+            **context["identity"],
         }

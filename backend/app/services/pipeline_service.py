@@ -6,15 +6,32 @@ completo de 6 agentes y persiste el resultado vía database_service.
 """
 from __future__ import annotations
 
-import uuid
-from typing import Any, Dict
-
 from agents.orchestrator_agent import Orchestrator
+from backend.app.schemas.service_contracts import MLPredictRequest, MLPredictResponse, ServiceIdentity
 from backend.app.services.database_service import persist_run
+from backend.app.services.run_identity import new_identity
+from backend.app.utils.logger import get_logger
+
+logger = get_logger("pipeline")
+
 
 def run_pipeline(case, model="random_forest"):
-    run_id = uuid.uuid4().hex[:12]
-    report = Orchestrator().run(case, model=model)
-    report["run_id"] = run_id
-    report["persisted"] = persist_run(run_id, report)
+    identity = new_identity(model)
+    request = MLPredictRequest(identity=ServiceIdentity(**identity), case=case, model=model)
+    logger.info("run_started", extra={"identity": identity, "state": "IN_PROGRESS"})
+    report = Orchestrator().run(request.case.model_dump(), model=request.model, identity=identity)
+    if report["ok"]:
+        prediction = report["prediction"]
+        MLPredictResponse(identity=request.identity, **{
+            key: prediction[key] for key in (
+                "diagnosis_code", "diagnosis_label", "probability", "class_probabilities", "hbc")
+        })
+    expl = report.get("explainability") or {}
+    xai_degraded = not expl or any(
+        (expl.get(key) or {}).get("method") not in (None, expected)
+        for key, expected in (("lime", "lime"),)
+    ) or (expl.get("shap") or {}).get("local", {}).get("method") not in (None, "shap")
+    report["state"] = "FAILED" if not report["ok"] else ("DEGRADED" if xai_degraded else "COMPLETED")
+    report["persisted"] = persist_run(identity["run_id"], report) if report["ok"] else False
+    logger.info("run_finished", extra={"identity": identity, "state": report["state"]})
     return report

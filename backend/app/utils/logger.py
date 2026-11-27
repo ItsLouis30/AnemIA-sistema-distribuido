@@ -7,8 +7,27 @@ from __future__ import annotations
 
 import logging
 import sys
+import json
+from datetime import datetime, timezone
 
 _CONFIGURED = False
+
+
+class JsonFormatter(logging.Formatter):
+    def format(self, record: logging.LogRecord) -> str:
+        identity = getattr(record, "identity", {})
+        return json.dumps({
+            "timestamp": datetime.fromtimestamp(record.created, timezone.utc).isoformat(),
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage(),
+            "run_id": identity.get("run_id"),
+            "trace_id": identity.get("trace_id"),
+            "model_version": identity.get("model_version"),
+            "service_version": identity.get("service_version"),
+            "instance_id": identity.get("instance_id"),
+            "state": getattr(record, "state", None),
+        }, ensure_ascii=False)
 
 
 def setup_logging(level: int = logging.INFO) -> None:
@@ -17,10 +36,7 @@ def setup_logging(level: int = logging.INFO) -> None:
     if _CONFIGURED:
         return
     handler = logging.StreamHandler(sys.stdout)
-    handler.setFormatter(
-        logging.Formatter("%(asctime)s | %(levelname)-7s | %(name)s | %(message)s",
-                          datefmt="%H:%M:%S")
-    )
+    handler.setFormatter(JsonFormatter())
     root = logging.getLogger()
     root.setLevel(level)
     root.addHandler(handler)

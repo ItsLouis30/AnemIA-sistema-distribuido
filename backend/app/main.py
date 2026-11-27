@@ -13,7 +13,6 @@ from __future__ import annotations
 # Garantiza que la raíz del repo esté en sys.path (paquetes ml/agents/...).
 import backend.app  # noqa: F401
 
-import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -29,9 +28,9 @@ from backend.app.api import (
 from backend.app.core.config import get_settings
 from backend.app.core.database import init_db
 from backend.app.api import routes_chat
+from backend.app.utils.logger import get_logger
 
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("anemia")
+logger = get_logger("main")
 settings = get_settings()
 
 

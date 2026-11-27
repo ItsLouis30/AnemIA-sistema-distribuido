@@ -22,6 +22,13 @@ class AgentLogEntry(BaseModel):
 class AgentRunResponse(BaseModel):
     ok: bool
     run_id: Optional[str] = None
+    trace_id: Optional[str] = None
+    contract_version: Optional[str] = None
+    service_version: Optional[str] = None
+    model_version: Optional[str] = None
+    instance_id: Optional[str] = None
+    state: Optional[str] = None
+    persisted: Optional[bool] = None
     generated_at: str
     model: Optional[str] = None
     case: Dict[str, Any]

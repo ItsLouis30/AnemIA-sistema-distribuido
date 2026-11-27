@@ -28,7 +28,7 @@ logger = get_logger("database_service")
 
 def persist_run(run_id: str, report: Dict[str, Any]) -> bool:
     """Guarda evaluación, predicción, explicación, recomendación y logs."""
-    if not db_available():
+    if not db_available(refresh=True):
         return False
     try:
         with session_scope() as db:
@@ -49,6 +49,12 @@ def persist_run(run_id: str, report: Dict[str, Any]) -> bool:
             db.flush()
 
             evaluation = Evaluation(
+                run_id=run_id,
+                trace_id=report.get("trace_id"),
+                state=report.get("state"),
+                service_version=report.get("service_version"),
+                model_version=report.get("model_version"),
+                instance_id=report.get("instance_id"),
                 patient_id=patient.id,
                 prov_eess=case.get("Prov_EESS"),
                 dist_eess=case.get("Dist_EESS"),
@@ -87,7 +93,8 @@ def persist_run(run_id: str, report: Dict[str, Any]) -> bool:
             ))
             for log in report.get("agent_logs", []):
                 db.add(AgentLog(
-                    run_id=run_id, agent=log.get("agent", "?"),
+                    run_id=run_id, trace_id=report.get("trace_id"),
+                    agent=log.get("agent", "?"),
                     status=log.get("status", "ok"),
                     elapsed_ms=float(log.get("elapsed_ms", 0)),
                     message=log.get("message", ""),

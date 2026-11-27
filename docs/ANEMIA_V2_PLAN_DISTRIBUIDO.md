@@ -869,19 +869,23 @@ Tareas:
 
 ### Fase 2 — Contratos, identidad y observabilidad mínima dentro del monolito
 
+**Estado actual:** completada el 2026-11-27. Evidencia y límites: `docs/ANEMIA_V2_FASE2.md`.
+
 Tareas:
 
-- [ ] generar UUID completo (`run_id`) antes del primer paso;
-- [ ] propagar `trace_id`, `run_id`, `service_version`, `model_version` e `instance_id`;
-- [ ] definir contratos Pydantic versionados para gateway↔ML y gateway↔XAI;
-- [ ] definir códigos de error y estados `PENDING`, `IN_PROGRESS`, `COMPLETED`, `DEGRADED`, `FAILED`;
-- [ ] separar `/health/live` y `/health/ready`;
-- [ ] emitir logs JSON correlacionados sin datos clínicos completos;
-- [ ] corregir la propagación del error original del pipeline;
-- [ ] preparar migración de BD para `run_id`, versiones y estados;
-- [ ] mantener `/agents/run` compatible.
+- [x] generar UUID completo (`run_id`) antes del primer paso;
+- [x] propagar `trace_id`, `run_id`, `service_version`, `model_version` e `instance_id`;
+- [x] definir contratos Pydantic versionados para gateway↔ML y gateway↔XAI;
+- [x] definir códigos de error y estados `PENDING`, `IN_PROGRESS`, `COMPLETED`, `DEGRADED`, `FAILED`;
+- [x] separar `/health/live` y `/health/ready`;
+- [x] emitir logs JSON correlacionados sin datos clínicos completos;
+- [x] corregir la propagación del error original del pipeline;
+- [x] preparar migración de BD para `run_id`, versiones y estados;
+- [x] mantener `/agents/run` compatible.
 
 **Criterio de salida:** la v1 sigue operativa, pero usa los mismos contratos y metadatos que luego cruzarán la red.
+
+Los contratos `v1` están definidos y probados dentro del monolito; el intercambio HTTP entre procesos comienza en las fases 3 y 4. La respuesta pública mantiene sus campos previos y añade identidad y estado.
 
 ### Fase 3 — Extraer `ml-service`
 

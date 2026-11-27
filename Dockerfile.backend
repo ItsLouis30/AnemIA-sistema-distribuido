@@ -24,6 +24,8 @@ COPY ml/ ./ml/
 COPY agents/ ./agents/
 COPY explainability/ ./explainability/
 COPY data/ ./data/
+COPY database/migrations/ ./database/migrations/
+COPY alembic.ini ./alembic.ini
 
 # Entrena los modelos en BUILD para que la imagen sea autosuficiente: en
 # despliegues sin volumen (Railway) el contenedor arranca al instante y sin

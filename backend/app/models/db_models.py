@@ -45,6 +45,12 @@ class Evaluation(Base):
     __tablename__ = "evaluations"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    run_id: Mapped[str] = mapped_column(String(40), nullable=True, index=True)
+    trace_id: Mapped[str] = mapped_column(String(40), nullable=True)
+    state: Mapped[str] = mapped_column(String(20), nullable=True)
+    service_version: Mapped[str] = mapped_column(String(40), nullable=True)
+    model_version: Mapped[str] = mapped_column(String(64), nullable=True)
+    instance_id: Mapped[str] = mapped_column(String(120), nullable=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"), nullable=True)
     prov_eess: Mapped[str] = mapped_column(String(80), nullable=True)
     dist_eess: Mapped[str] = mapped_column(String(80), nullable=True)
@@ -106,6 +112,7 @@ class AgentLog(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     run_id: Mapped[str] = mapped_column(String(40), index=True)
+    trace_id: Mapped[str] = mapped_column(String(40), nullable=True)
     agent: Mapped[str] = mapped_column(String(60))
     status: Mapped[str] = mapped_column(String(20))
     elapsed_ms: Mapped[float] = mapped_column(Float)

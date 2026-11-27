@@ -16,6 +16,12 @@ CREATE TABLE IF NOT EXISTS patients (
 
 CREATE TABLE IF NOT EXISTS evaluations (
     id             SERIAL PRIMARY KEY,
+    run_id         VARCHAR(40),
+    trace_id       VARCHAR(40),
+    state          VARCHAR(20),
+    service_version VARCHAR(40),
+    model_version  VARCHAR(64),
+    instance_id    VARCHAR(120),
     patient_id     INTEGER REFERENCES patients(id),
     prov_eess      VARCHAR(80),
     dist_eess      VARCHAR(80),
@@ -64,6 +70,7 @@ CREATE TABLE IF NOT EXISTS recommendations (
 CREATE TABLE IF NOT EXISTS agent_logs (
     id         SERIAL PRIMARY KEY,
     run_id     VARCHAR(40) NOT NULL,
+    trace_id   VARCHAR(40),
     agent      VARCHAR(60) NOT NULL,
     status     VARCHAR(20) NOT NULL,
     elapsed_ms REAL NOT NULL,
@@ -72,4 +79,5 @@ CREATE TABLE IF NOT EXISTS agent_logs (
 );
 
 CREATE INDEX IF NOT EXISTS idx_agent_logs_run_id ON agent_logs(run_id);
+CREATE INDEX IF NOT EXISTS ix_evaluations_run_id ON evaluations(run_id);
 CREATE INDEX IF NOT EXISTS idx_predictions_dx ON predictions(diagnosis_code);

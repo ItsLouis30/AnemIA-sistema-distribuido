@@ -35,10 +35,10 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, futu
 _db_available: Optional[bool] = None
 
 
-def db_available() -> bool:
-    """Verifica (una vez) si la base de datos responde."""
+def db_available(refresh: bool = False) -> bool:
+    """Comprueba la conexión; readiness fuerza una comprobación actual."""
     global _db_available
-    if _db_available is None:
+    if refresh or _db_available is None:
         try:
             with engine.connect() as conn:
                 conn.exec_driver_sql("SELECT 1")
