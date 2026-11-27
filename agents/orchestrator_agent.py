@@ -90,5 +90,6 @@ class Orchestrator:
             "error": None if ok else next(
                 (log["message"] for log in context["agent_logs"] if log["status"] == "error"),
                 "No se obtuvo predicción"),
+            "error_code": context.get("error_code"),
             **context["identity"],
         }

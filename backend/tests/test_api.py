@@ -33,7 +33,7 @@ def test_predict_rejects_out_of_domain_age(age):
 
 
 @pytest.mark.slow
-def test_predict():
+def test_predict(ml_inprocess):
     r = client.post("/predict", json={"case": EXAMPLE_CASE, "model": "random_forest"})
     assert r.status_code == 200
     body = r.json()

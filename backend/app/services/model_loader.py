@@ -1,25 +1,19 @@
 """
 backend/app/services/model_loader.py
 ================================================================
-Servicio de carga de modelos: expone el estado y delega la carga
-perezosa/cacheada en `ml.inference`.
+Estado de modelos obtenido por HTTP del servicio ML.
 """
 from __future__ import annotations
 
-from typing import Dict, List
-
-from ml.inference import is_trained, load_model, model_status
+from backend.app.services.ml_client import MLServiceError, models
 
 
-def get_model(name: str = "random_forest") -> dict:
-    return load_model(name)
-
-
-def get_status() -> List[Dict]:
-    return model_status()
+def get_status() -> list[dict]:
+    try:
+        return models()
+    except MLServiceError:
+        return [{"name": name, "trained": False} for name in ("random_forest", "xgboost")]
 
 
 def ensure_trained(name: str = "random_forest") -> bool:
-    if not is_trained(name):
-        load_model(name)  # dispara el entrenamiento de respaldo
-    return is_trained(name)
+    return any(row["name"] == name and row["trained"] for row in get_status())

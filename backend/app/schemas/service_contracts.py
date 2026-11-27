@@ -6,7 +6,8 @@ from pydantic import BaseModel, Field
 from backend.app.schemas.prediction_schema import CaseInput, ModelName
 
 RunState = Literal["PENDING", "IN_PROGRESS", "COMPLETED", "DEGRADED", "FAILED"]
-ErrorCode = Literal["VALIDATION_ERROR", "ML_UNAVAILABLE", "XAI_UNAVAILABLE", "INTERNAL_ERROR"]
+ErrorCode = Literal["VALIDATION_ERROR", "ML_UNAVAILABLE", "MODEL_VERSION_MISMATCH",
+                    "XAI_UNAVAILABLE", "INTERNAL_ERROR"]
 
 
 class ServiceIdentity(BaseModel):
@@ -26,11 +27,14 @@ class MLPredictRequest(BaseModel):
 
 class MLPredictResponse(BaseModel):
     identity: ServiceIdentity
+    model: ModelName
     diagnosis_code: str
     diagnosis_label: str
     probability: float
     class_probabilities: Dict[str, float]
     hbc: float
+    metrics: Dict[str, Any] = Field(default_factory=dict)
+    served_by: str
 
 
 class XAIExplainRequest(BaseModel):

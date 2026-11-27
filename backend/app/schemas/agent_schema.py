@@ -39,3 +39,4 @@ class AgentRunResponse(BaseModel):
     monitoring: Optional[Dict[str, Any]] = None
     agent_logs: List[Dict[str, Any]] = []
     error: Optional[str] = None
+    error_code: Optional[str] = None

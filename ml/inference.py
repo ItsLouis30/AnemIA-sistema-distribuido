@@ -65,7 +65,11 @@ def predict(case: dict, model_name: str = "random_forest") -> Dict:
     Devuelve diagnóstico estimado, probabilidad y vector de probabilidades
     por clase, junto a la Hbc utilizada.
     """
-    artifact = load_model(model_name)
+    return predict_with_artifact(case, model_name, load_model(model_name))
+
+
+def predict_with_artifact(case: dict, model_name: str, artifact: dict) -> Dict:
+    """Infiere con un artefacto ya verificado por el servicio ML."""
     pipeline = artifact["pipeline"]
     label_encoder = artifact["label_encoder"]
 

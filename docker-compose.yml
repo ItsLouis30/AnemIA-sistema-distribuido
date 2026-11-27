@@ -7,6 +7,20 @@
 # ============================================================
 
 services:
+  ml-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.ml
+    environment:
+      ANEMIA_INSTANCE_ID: ml-1
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health/ready', timeout=10)"]
+      interval: 15s
+      timeout: 15s
+      retries: 3
+
   db:
     image: postgres:16-alpine
     container_name: anemia_db
@@ -38,6 +52,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      ml-service:
+        condition: service_healthy
     # Carga TODO el .env de la raíz (incluida GEMINI_API_KEY y la cadena de
     # modelos) dentro del contenedor. Las claves repetidas en `environment:`
     # tienen prioridad sobre `env_file`, así que los overrides de red Docker
@@ -46,6 +62,7 @@ services:
       - .env
     environment:
       DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-anemia_db}
+      ML_SERVICE_URL: http://ml-service:8001
       CORS_ORIGINS: http://localhost:3000
       ENVIRONMENT: production
     ports:

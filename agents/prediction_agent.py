@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any, Dict
 
 from agents.base import Agent
-from ml.inference import predict
+from backend.app.services.ml_client import MLServiceError, predict
 from ml.preprocessing_pipeline import classify_anemia
 
 
@@ -21,7 +21,11 @@ class PredictionAgent(Agent):
         case = context["case"]
         model_name = context.get("model", "random_forest")
 
-        prediction = predict(case, model_name=model_name)
+        try:
+            prediction = predict(case, model_name, context["identity"])
+        except MLServiceError as exc:
+            context["error_code"] = exc.code
+            raise
 
         # Diagnóstico clínico de referencia (puntos de corte OMS) para
         # contrastar con la salida del modelo.

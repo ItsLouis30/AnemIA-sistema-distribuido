@@ -19,6 +19,8 @@ data/processed/
 # Modelos entrenados (el backend los regenera si faltan)
 ml/saved_models/*.joblib
 ml/saved_models/*.pkl
+!ml/saved_models/random_forest.joblib
+!ml/saved_models/xgboost.joblib
 
 # Editor / OS
 .vscode/

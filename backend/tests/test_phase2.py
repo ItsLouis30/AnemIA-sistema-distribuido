@@ -55,7 +55,7 @@ def test_original_agent_error_survives_monitoring(monkeypatch):
     assert result["agent_logs"][-1]["agent"] == "monitoring_agent"
 
 
-def test_public_pipeline_keeps_response_and_adds_metadata(monkeypatch):
+def test_public_pipeline_keeps_response_and_adds_metadata(monkeypatch, ml_inprocess):
     monkeypatch.setattr("backend.app.services.pipeline_service.persist_run", lambda *_: True)
     response = client.post("/agents/run", json={"case": EXAMPLE_CASE, "model": "random_forest"})
     assert response.status_code == 200

@@ -1,0 +1,550 @@
+{
+  "manifest_version": "v1",
+  "service_version": "3.0.0",
+  "libraries": {
+    "scikit-learn": "1.6.0",
+    "xgboost": "2.1.4",
+    "joblib": "1.4.2",
+    "numpy": "2.1.3"
+  },
+  "models": {
+    "random_forest": {
+      "file": "random_forest.joblib",
+      "sha256": "809c47f05f1c08f9047458e06a78b9e63a7e59f88a967fd53cdec262b3f7f16f",
+      "classes": [
+        "AnemiaLeve",
+        "AnemiaModerada",
+        "AnemiaSevera",
+        "Normal"
+      ],
+      "features": [
+        "EdadMeses",
+        "Hemoglobina",
+        "AlturaREN",
+        "Juntos",
+        "SIS",
+        "Qaliwarma",
+        "Cred",
+        "Suplementacion",
+        "Consejeria",
+        "Sesion",
+        "Sexo",
+        "ProvinciaREN"
+      ],
+      "preprocessor": "ColumnTransformer",
+      "trained_at": "2026-11-08T01:01:57.957157+00:00",
+      "metrics": {
+        "accuracy": 0.99,
+        "balanced_accuracy": 0.9618,
+        "f1_macro": 0.967,
+        "f1_weighted": 0.9901,
+        "cohen_kappa": 0.9634,
+        "mcc": 0.9634,
+        "roc_auc_macro_ovr": 0.9994,
+        "pr_auc_macro": 0.9904,
+        "log_loss": 0.0759,
+        "classes": [
+          "AnemiaLeve",
+          "AnemiaModerada",
+          "AnemiaSevera",
+          "Normal"
+        ],
+        "confusion_matrix": [
+          [
+            4980,
+            32,
+            0,
+            99
+          ],
+          [
+            37,
+            1171,
+            1,
+            0
+          ],
+          [
+            0,
+            4,
+            41,
+            0
+          ],
+          [
+            236,
+            0,
+            0,
+            34281
+          ]
+        ],
+        "per_class": {
+          "AnemiaLeve": {
+            "precision": 0.948,
+            "recall": 0.9744,
+            "f1": 0.961,
+            "specificity": 0.9924,
+            "support": 5111
+          },
+          "AnemiaModerada": {
+            "precision": 0.9702,
+            "recall": 0.9686,
+            "f1": 0.9694,
+            "specificity": 0.9991,
+            "support": 1209
+          },
+          "AnemiaSevera": {
+            "precision": 0.9762,
+            "recall": 0.9111,
+            "f1": 0.9425,
+            "specificity": 1.0,
+            "support": 45
+          },
+          "Normal": {
+            "precision": 0.9971,
+            "recall": 0.9932,
+            "f1": 0.9951,
+            "specificity": 0.9844,
+            "support": 34517
+          }
+        },
+        "n_test": 40882,
+        "test": {
+          "accuracy": 0.99,
+          "balanced_accuracy": 0.9618,
+          "f1_macro": 0.967,
+          "f1_weighted": 0.9901,
+          "cohen_kappa": 0.9634,
+          "mcc": 0.9634,
+          "roc_auc_macro_ovr": 0.9994,
+          "pr_auc_macro": 0.9904,
+          "log_loss": 0.0759,
+          "classes": [
+            "AnemiaLeve",
+            "AnemiaModerada",
+            "AnemiaSevera",
+            "Normal"
+          ],
+          "confusion_matrix": [
+            [
+              4980,
+              32,
+              0,
+              99
+            ],
+            [
+              37,
+              1171,
+              1,
+              0
+            ],
+            [
+              0,
+              4,
+              41,
+              0
+            ],
+            [
+              236,
+              0,
+              0,
+              34281
+            ]
+          ],
+          "per_class": {
+            "AnemiaLeve": {
+              "precision": 0.948,
+              "recall": 0.9744,
+              "f1": 0.961,
+              "specificity": 0.9924,
+              "support": 5111
+            },
+            "AnemiaModerada": {
+              "precision": 0.9702,
+              "recall": 0.9686,
+              "f1": 0.9694,
+              "specificity": 0.9991,
+              "support": 1209
+            },
+            "AnemiaSevera": {
+              "precision": 0.9762,
+              "recall": 0.9111,
+              "f1": 0.9425,
+              "specificity": 1.0,
+              "support": 45
+            },
+            "Normal": {
+              "precision": 0.9971,
+              "recall": 0.9932,
+              "f1": 0.9951,
+              "specificity": 0.9844,
+              "support": 34517
+            }
+          },
+          "n_test": 40882
+        },
+        "train": {
+          "accuracy": 0.999,
+          "balanced_accuracy": 0.995,
+          "f1_macro": 0.9964,
+          "f1_weighted": 0.9991,
+          "cohen_kappa": 0.9962,
+          "mcc": 0.9962,
+          "roc_auc_macro_ovr": 1.0,
+          "pr_auc_macro": 1.0,
+          "log_loss": 0.046,
+          "classes": [
+            "AnemiaLeve",
+            "AnemiaModerada",
+            "AnemiaSevera",
+            "Normal"
+          ],
+          "confusion_matrix": [
+            [
+              4202,
+              0,
+              0,
+              7
+            ],
+            [
+              3,
+              1473,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              63,
+              0
+            ],
+            [
+              28,
+              0,
+              0,
+              35259
+            ]
+          ],
+          "per_class": {
+            "AnemiaLeve": {
+              "precision": 0.9927,
+              "recall": 0.9983,
+              "f1": 0.9955,
+              "specificity": 0.9992,
+              "support": 4209
+            },
+            "AnemiaModerada": {
+              "precision": 0.9993,
+              "recall": 0.998,
+              "f1": 0.9986,
+              "specificity": 1.0,
+              "support": 1476
+            },
+            "AnemiaSevera": {
+              "precision": 1.0,
+              "recall": 0.9844,
+              "f1": 0.9921,
+              "specificity": 1.0,
+              "support": 64
+            },
+            "Normal": {
+              "precision": 0.9998,
+              "recall": 0.9992,
+              "f1": 0.9995,
+              "specificity": 0.9988,
+              "support": 35287
+            }
+          },
+          "n_test": 41036
+        },
+        "class_distribution": {
+          "raw_train": {
+            "AnemiaLeve": 4209,
+            "AnemiaModerada": 1476,
+            "AnemiaSevera": 64,
+            "Normal": 35287
+          },
+          "after_smote": {
+            "AnemiaLeve": 35287,
+            "AnemiaModerada": 35287,
+            "AnemiaSevera": 35287,
+            "Normal": 35287
+          }
+        },
+        "split": {
+          "strategy": "Split temporal (train 2024 · test 2025)",
+          "test_size": 0.499,
+          "n_train": 41036,
+          "n_test": 40882,
+          "balancing": "SMOTE (solo train)"
+        }
+      }
+    },
+    "xgboost": {
+      "file": "xgboost.joblib",
+      "sha256": "9ca7e2928bd0eb9acbe8a5f0f506327d722cbe5580a29c44499efdd952468b62",
+      "classes": [
+        "AnemiaLeve",
+        "AnemiaModerada",
+        "AnemiaSevera",
+        "Normal"
+      ],
+      "features": [
+        "EdadMeses",
+        "Hemoglobina",
+        "AlturaREN",
+        "Juntos",
+        "SIS",
+        "Qaliwarma",
+        "Cred",
+        "Suplementacion",
+        "Consejeria",
+        "Sesion",
+        "Sexo",
+        "ProvinciaREN"
+      ],
+      "preprocessor": "ColumnTransformer",
+      "trained_at": "2026-11-08T01:02:13.345170+00:00",
+      "metrics": {
+        "accuracy": 0.9951,
+        "balanced_accuracy": 0.9839,
+        "f1_macro": 0.985,
+        "f1_weighted": 0.9951,
+        "cohen_kappa": 0.9819,
+        "mcc": 0.9819,
+        "roc_auc_macro_ovr": 0.9999,
+        "pr_auc_macro": 0.998,
+        "log_loss": 0.0187,
+        "classes": [
+          "AnemiaLeve",
+          "AnemiaModerada",
+          "AnemiaSevera",
+          "Normal"
+        ],
+        "confusion_matrix": [
+          [
+            5044,
+            32,
+            0,
+            35
+          ],
+          [
+            4,
+            1205,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            43,
+            0
+          ],
+          [
+            129,
+            0,
+            0,
+            34388
+          ]
+        ],
+        "per_class": {
+          "AnemiaLeve": {
+            "precision": 0.9743,
+            "recall": 0.9869,
+            "f1": 0.9806,
+            "specificity": 0.9963,
+            "support": 5111
+          },
+          "AnemiaModerada": {
+            "precision": 0.9726,
+            "recall": 0.9967,
+            "f1": 0.9845,
+            "specificity": 0.9991,
+            "support": 1209
+          },
+          "AnemiaSevera": {
+            "precision": 1.0,
+            "recall": 0.9556,
+            "f1": 0.9773,
+            "specificity": 1.0,
+            "support": 45
+          },
+          "Normal": {
+            "precision": 0.999,
+            "recall": 0.9963,
+            "f1": 0.9976,
+            "specificity": 0.9945,
+            "support": 34517
+          }
+        },
+        "n_test": 40882,
+        "test": {
+          "accuracy": 0.9951,
+          "balanced_accuracy": 0.9839,
+          "f1_macro": 0.985,
+          "f1_weighted": 0.9951,
+          "cohen_kappa": 0.9819,
+          "mcc": 0.9819,
+          "roc_auc_macro_ovr": 0.9999,
+          "pr_auc_macro": 0.998,
+          "log_loss": 0.0187,
+          "classes": [
+            "AnemiaLeve",
+            "AnemiaModerada",
+            "AnemiaSevera",
+            "Normal"
+          ],
+          "confusion_matrix": [
+            [
+              5044,
+              32,
+              0,
+              35
+            ],
+            [
+              4,
+              1205,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              43,
+              0
+            ],
+            [
+              129,
+              0,
+              0,
+              34388
+            ]
+          ],
+          "per_class": {
+            "AnemiaLeve": {
+              "precision": 0.9743,
+              "recall": 0.9869,
+              "f1": 0.9806,
+              "specificity": 0.9963,
+              "support": 5111
+            },
+            "AnemiaModerada": {
+              "precision": 0.9726,
+              "recall": 0.9967,
+              "f1": 0.9845,
+              "specificity": 0.9991,
+              "support": 1209
+            },
+            "AnemiaSevera": {
+              "precision": 1.0,
+              "recall": 0.9556,
+              "f1": 0.9773,
+              "specificity": 1.0,
+              "support": 45
+            },
+            "Normal": {
+              "precision": 0.999,
+              "recall": 0.9963,
+              "f1": 0.9976,
+              "specificity": 0.9945,
+              "support": 34517
+            }
+          },
+          "n_test": 40882
+        },
+        "train": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "f1_macro": 1.0,
+          "f1_weighted": 1.0,
+          "cohen_kappa": 1.0,
+          "mcc": 1.0,
+          "roc_auc_macro_ovr": 1.0,
+          "pr_auc_macro": 1.0,
+          "log_loss": 0.0008,
+          "classes": [
+            "AnemiaLeve",
+            "AnemiaModerada",
+            "AnemiaSevera",
+            "Normal"
+          ],
+          "confusion_matrix": [
+            [
+              4209,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1476,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              64,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              35287
+            ]
+          ],
+          "per_class": {
+            "AnemiaLeve": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "specificity": 1.0,
+              "support": 4209
+            },
+            "AnemiaModerada": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "specificity": 1.0,
+              "support": 1476
+            },
+            "AnemiaSevera": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "specificity": 1.0,
+              "support": 64
+            },
+            "Normal": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "specificity": 1.0,
+              "support": 35287
+            }
+          },
+          "n_test": 41036
+        },
+        "class_distribution": {
+          "raw_train": {
+            "AnemiaLeve": 4209,
+            "AnemiaModerada": 1476,
+            "AnemiaSevera": 64,
+            "Normal": 35287
+          },
+          "after_smote": {
+            "AnemiaLeve": 35287,
+            "AnemiaModerada": 35287,
+            "AnemiaSevera": 35287,
+            "Normal": 35287
+          }
+        },
+        "split": {
+          "strategy": "Split temporal (train 2024 · test 2025)",
+          "test_size": 0.499,
+          "n_train": 41036,
+          "n_test": 40882,
+          "balancing": "SMOTE (solo train)"
+        }
+      }
+    }
+  }
+}

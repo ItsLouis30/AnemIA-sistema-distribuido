@@ -1,26 +1,23 @@
-"""Identidad inmutable de una ejecución; preparada para cruzar HTTP en v3."""
-from functools import lru_cache
-import hashlib
+"""Identidad de ejecución basada en el manifiesto compartido con ML."""
+import json
 import os
 import socket
 import uuid
+from functools import lru_cache
+from pathlib import Path
 
-from ml.inference import load_model, model_path
-
-SERVICE_VERSION = "2.0.0"
+SERVICE_VERSION = "3.0.0"
 INSTANCE_ID = os.environ.get("ANEMIA_INSTANCE_ID") or socket.gethostname()
+MANIFEST_PATH = Path(__file__).resolve().parents[3] / "services/ml_service/model_manifest.json"
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=1)
+def _manifest() -> dict:
+    return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+
+
 def model_version(name: str) -> str:
-    path = model_path(name)
-    if not os.path.isfile(path):
-        load_model(name)  # conserva el fallback histórico de la v1
-    digest = hashlib.sha256()
-    with open(path, "rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    return _manifest()["models"][name]["sha256"]
 
 
 def new_identity(model: str) -> dict:

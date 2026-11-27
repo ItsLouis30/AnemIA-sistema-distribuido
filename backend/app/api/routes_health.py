@@ -11,7 +11,7 @@ from fastapi import APIRouter, Response
 from backend.app.core.config import get_settings
 from backend.app.core.database import db_available
 from backend.app.services.model_loader import get_status
-from ml.inference import is_trained
+from backend.app.services.ml_client import ready as ml_ready
 
 router = APIRouter(tags=["health"])
 settings = get_settings()
@@ -24,7 +24,7 @@ def live():
 
 @router.get("/health/ready")
 def ready(response: Response):
-    models_ready = all(is_trained(name) for name in ("random_forest", "xgboost"))
+    models_ready = ml_ready()
     database_ready = db_available(refresh=True)
     if not models_ready or not database_ready:
         response.status_code = 503

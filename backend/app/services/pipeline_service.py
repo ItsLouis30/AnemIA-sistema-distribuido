@@ -22,9 +22,10 @@ def run_pipeline(case, model="random_forest"):
     report = Orchestrator().run(request.case.model_dump(), model=request.model, identity=identity)
     if report["ok"]:
         prediction = report["prediction"]
-        MLPredictResponse(identity=request.identity, **{
+        MLPredictResponse(identity=request.identity, served_by=prediction["ml_instance_id"], **{
             key: prediction[key] for key in (
-                "diagnosis_code", "diagnosis_label", "probability", "class_probabilities", "hbc")
+                "model", "diagnosis_code", "diagnosis_label", "probability",
+                "class_probabilities", "hbc", "metrics")
         })
     expl = report.get("explainability") or {}
     xai_degraded = not expl or any(

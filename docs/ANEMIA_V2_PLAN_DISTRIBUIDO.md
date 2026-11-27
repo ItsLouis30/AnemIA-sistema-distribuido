@@ -3,7 +3,7 @@
 > Documento de continuidad técnica para el curso de Sistemas Distribuidos.  
 > Estado del análisis: 2026-11-27.
 > Alcance: describir la versión funcional actual, precisar qué debe distribuirse y dejar una ruta de implementación verificable.  
-> Este documento **no implica que la arquitectura propuesta ya esté implementada**.
+> Implementadas las Fases 0–3; XAI continúa local hasta la Fase 4 y la composición distribuida completa corresponde a las Fases 5–6.
 
 ---
 
@@ -25,7 +25,7 @@ Este archivo debe ser el punto de partida de cualquier persona o IA que continú
 |---|---:|---|
 | `anemia-v1-original` | `fa35893` | Versión inicial preservada como referencia histórica. |
 | `main` | `9b2d693` | Línea base actual; añade este plan a las correcciones y archivos de despliegue de `e965042`. |
-| `feature/anemIA-v2-distribuido` | `3fc9982` | Rama activa para implementar v2; incorpora la revisión del plan. Todavía no contiene extracción de servicios. |
+| `feature/anemIA-v2-distribuido` | `3fc9982` | Punto de partida histórico de la rama v2. El avance actual se consulta con `git log -1`. |
 
 **Regla importante:** el tag original no contiene todas las correcciones posteriores. Volver a construir v2 directamente desde el tag haría perder cambios útiles. La rama v2 ya fue creada desde el `main` verificado; no debe recrearse ni moverse el tag histórico.
 
@@ -889,18 +889,22 @@ Los contratos `v1` están definidos y probados dentro del monolito; el intercamb
 
 ### Fase 3 — Extraer `ml-service`
 
+**Estado actual:** completada el 2026-11-27. Evidencia, comandos y límites: `docs/ANEMIA_V2_FASE3.md`.
+
 Tareas:
 
-- [ ] crear `services/ml_service` con FastAPI y Dockerfile propios;
-- [ ] exponer `/v1/predict`, `/v1/models` y health/readiness;
-- [ ] mover inferencia y carga de artefactos sin permitir entrenamiento en request/startup normal;
-- [ ] crear manifiesto con checksum, clases, features, preprocesador y versiones;
-- [ ] reemplazar la importación directa en el gateway por un cliente HTTP;
-- [ ] configurar DNS de Compose, timeout de conexión/lectura y un reintento seguro;
-- [ ] añadir pruebas unitarias, de contrato y paridad con los casos golden;
-- [ ] demostrar caída total de ML con error controlado y recuperación sin reiniciar el gateway.
+- [x] crear `services/ml_service` con FastAPI y Dockerfile propios;
+- [x] exponer `/v1/predict`, `/v1/models` y health/readiness;
+- [x] mover inferencia y carga de artefactos sin permitir entrenamiento en request/startup normal;
+- [x] crear manifiesto con checksum, clases, features, preprocesador y versiones;
+- [x] reemplazar la importación directa de inferencia en el gateway por un cliente HTTP;
+- [x] configurar DNS de Compose, timeout de conexión/lectura y un reintento seguro;
+- [x] añadir pruebas unitarias, de contrato y paridad con los casos golden;
+- [x] demostrar caída total de ML con error controlado y recuperación sin reiniciar el gateway.
 
 **Criterio de salida:** ML corre en otro proceso/contenedor y el gateway no importa su implementación. La predicción conserva paridad y el fallo de ML nunca fabrica un resultado.
+
+La predicción y el estado ML del gateway ya cruzan REST y no importan `ml.inference`. El XAI aún local carga el artefacto mediante `explainability`, por lo que persiste esa dependencia transitiva hasta la Fase 4. No se presenta como una separación completa de ML/XAI.
 
 ### Fase 4 — Extraer `xai-service` y degradación parcial
 
@@ -1041,7 +1045,7 @@ Este es el orden de trabajo inmediato. No iniciar la extracción distribuida ant
 | 10 | `feat(resilience): add ml replicas and failure evidence` | balanceo, `instance_id`, pruebas de caída/recuperación y percentiles | commit 9 |
 | 11 | `docs(final): align report and presentation with evidence` | informe corregido, matriz implementado/propuesto/futuro y 5–10 diapositivas | evidencia de commits 1–10 |
 
-**Siguiente sesión:** con la Fase 0 ya cerrada, abrir los commits 1–3 y no separar todavía servicios. La primera decisión de implementación es convertir las tablas clínicas corregidas en una única fuente versionada reutilizable, sin duplicarlas entre gateway, ML y pruebas.
+**Siguiente sesión:** iniciar la Fase 4 con la extracción de XAI. Eliminar entonces la carga local de artefactos desde el gateway, mantener el mismo checksum que ML y demostrar degradación parcial de explicaciones sin perder una predicción válida.
 
 ---
 
