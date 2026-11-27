@@ -945,17 +945,21 @@ La prueba de arranque conservó el volumen existente; no se borraron datos para 
 
 ### Fase 6 — Réplicas, balanceo y tolerancia a fallos
 
+**Estado actual:** completada el 2026-11-27. Resultados y límites de la medición: `docs/ANEMIA_V2_FASE6.md`; muestras crudas en `docs/evidence/phase6/`.
+
 Tareas:
 
-- [ ] ejecutar dos réplicas de `ml-service`;
-- [ ] incorporar Nginx/Traefik interno o un mecanismo de balanceo medible;
-- [ ] registrar `instance_id` en respuestas y logs;
-- [ ] medir distribución de solicitudes con una carga controlada;
-- [ ] detener una réplica y demostrar continuidad;
-- [ ] probar timeout, respuesta inválida, versión incompatible y recuperación;
-- [ ] medir p50/p95/p99, throughput y memoria con una y dos réplicas.
+- [x] ejecutar dos réplicas de `ml-service`;
+- [x] incorporar Nginx interno con DNS dinámico y balanceo medible;
+- [x] registrar `instance_id` en respuestas y logs;
+- [x] medir distribución de solicitudes con una carga controlada;
+- [x] detener una réplica y demostrar continuidad;
+- [x] probar timeout, respuesta inválida, versión incompatible y recuperación;
+- [x] medir p50/p95/p99, throughput y memoria con una y dos réplicas.
 
 **Criterio de salida:** ambas réplicas atienden tráfico y la caída de una no interrumpe el diagnóstico.
+
+La ejecución de 80 solicitudes dio 41/39 entre réplicas calientes y 80/80 respuestas correctas. Al detener una, 40/40 predicciones continuaron desde la otra; tras restaurarla se observó 20/20. Las latencias y recursos son mediciones locales de una corrida por escenario, no garantías de producción.
 
 ### Fase 7 — Seguridad, operación y evidencia final
 
@@ -1053,7 +1057,7 @@ Este es el orden de trabajo inmediato. No iniciar la extracción distribuida ant
 | 10 | `feat(resilience): add ml replicas and failure evidence` | balanceo, `instance_id`, pruebas de caída/recuperación y percentiles | commit 9 |
 | 11 | `docs(final): align report and presentation with evidence` | informe corregido, matriz implementado/propuesto/futuro y 5–10 diapositivas | evidencia de commits 1–10 |
 
-**Siguiente sesión:** iniciar la Fase 6. Eliminar `container_name` y `ANEMIA_INSTANCE_ID` fijos donde impidan escalar ML, añadir balanceo interno y medir distribución, latencias y continuidad ante caída de una réplica.
+**Siguiente sesión:** iniciar la Fase 7. Proteger o retirar endpoints de historial/dashboard, limitar peticiones, revisar datos clínicos en logs y Gemini, capturar una demostración repetible y alinear informe y presentación con la evidencia medida.
 
 ---
 

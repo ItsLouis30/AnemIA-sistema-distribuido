@@ -38,16 +38,16 @@ En la sierra peruana, la altitud eleva la concentración de hemoglobina y distor
 
 ## Arquitectura
 
-La v2 en desarrollo separa inferencia y explicaciones en procesos FastAPI propios:
+La v2 separa inferencia y explicaciones en procesos FastAPI propios y balancea dos réplicas de inferencia:
 
 ```
 Frontend :3000 ──REST──▶ Gateway FastAPI :8000
-                              ├──REST──▶ ml-service :8001 (RF / XGBoost)
+                              ├──REST──▶ ml-balancer :8080 ──▶ ml-service × 2 :8001 (RF / XGBoost)
                               ├──REST──▶ xai-service :8002 (SHAP / LIME)
                               └──SQL───▶ PostgreSQL :5432
 ```
 
-El avance distribuido y sus límites están en el [plan maestro](docs/ANEMIA_V2_PLAN_DISTRIBUIDO.md) y el [cierre de Fase 4](docs/ANEMIA_V2_FASE4.md).
+El avance distribuido y sus límites están en el [plan maestro](docs/ANEMIA_V2_PLAN_DISTRIBUIDO.md) y el [cierre de Fase 6](docs/ANEMIA_V2_FASE6.md).
 
 ## Sistema multiagente
 
@@ -86,7 +86,7 @@ Variables relevantes:
 | Variable | Por defecto | Para qué sirve |
 |----------|-------------|----------------|
 | `DATABASE_URL` | `…@db:5432/anemia_db` | Conexión SQLAlchemy interna. En modo local sin Compose requiere un PostgreSQL accesible desde el host. |
-| `ML_SERVICE_URL` | `http://localhost:8001` | Endpoint HTTP de inferencia (`http://ml-service:8001` en Compose). |
+| `ML_SERVICE_URL` | `http://localhost:8001` | Endpoint HTTP de inferencia (`http://ml-balancer:8080` en Compose). |
 | `XAI_SERVICE_URL` | `http://localhost:8002` | Endpoint HTTP de explicaciones (`http://xai-service:8002` en Compose). |
 | `CORS_ORIGINS` | `http://localhost:3000` | Orígenes permitidos para el frontend. |
 | `DEFAULT_MODEL` | `random_forest` | Modelo por defecto (`random_forest` \| `xgboost`). |
@@ -172,9 +172,9 @@ docker compose up --build
 |----------|-----|
 | Frontend | http://localhost:3000 |
 | API + Swagger | http://localhost:8000/docs |
-| ML, XAI y PostgreSQL | Solo DNS interno de Compose (`ml-service:8001`, `xai-service:8002`, `db:5432`) |
+| Balanceador, ML, XAI y PostgreSQL | Solo DNS interno de Compose (`ml-balancer:8080`, `ml-service:8001`, `xai-service:8002`, `db:5432`) |
 
-Compose publica únicamente frontend y gateway. Los cinco servicios tienen health checks; el frontend espera al gateway sano, que a su vez espera a ML y PostgreSQL. XAI no bloquea el arranque del gateway porque su fallo se informa como `DEGRADED`. Véase el [cierre de Fase 5](docs/ANEMIA_V2_FASE5.md).
+Compose publica únicamente frontend y gateway. Sus seis servicios lógicos tienen health checks y ML corre con dos réplicas (siete contenedores en total). El frontend espera al gateway sano, que a su vez espera al balanceador, ML y PostgreSQL. XAI no bloquea el arranque del gateway porque su fallo se informa como `DEGRADED`. Véase el [cierre de Fase 6](docs/ANEMIA_V2_FASE6.md).
 
 > [!NOTE]
 > En Docker, `docker-compose.yml` carga el `.env` de la raíz en el backend vía `env_file`,

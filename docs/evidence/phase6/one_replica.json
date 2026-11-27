@@ -1,0 +1,506 @@
+{
+  "requests": 80,
+  "warmup": 8,
+  "concurrency": 4,
+  "elapsed_seconds": 5.899,
+  "successful": 80,
+  "failed": 0,
+  "throughput_rps": 13.562,
+  "latency_ms": {
+    "p50": 291.851,
+    "p95": 340.41,
+    "p99": 356.222
+  },
+  "instance_distribution": {
+    "223dcc8caa4e": 80
+  },
+  "samples": [
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 302.307
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 315.782
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 304.525
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 310.072
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 267.807
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 283.602
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 284.971
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 304.19
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 306.632
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 257.46
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 287.349
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 283.66
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 284.653
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 318.761
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 313.323
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 339.399
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 237.876
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 290.943
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 354.027
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 325.533
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 272.025
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 262.226
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 317.175
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 328.925
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 297.334
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 282.685
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 247.242
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 273.517
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 338.111
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 296.531
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 255.788
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 272.493
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 334.783
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 278.079
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 290.096
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 354.881
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 235.073
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 219.79
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 324.831
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 286.031
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 284.19
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 293.613
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 275.053
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 300.468
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 330.879
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 288.46
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 316.968
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 317.457
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 286.71
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 292.959
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 279.486
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 317.608
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 329.705
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 310.337
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 334.189
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 240.614
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 294.818
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 267.211
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 340.248
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 249.888
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 281.292
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 275.718
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 283.078
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 289.413
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 268.926
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 294.008
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 361.267
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 318.673
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 308.917
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 284.874
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 298.619
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 295.178
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 292.761
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 292.758
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 250.367
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 278.993
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 288.986
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 343.489
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 197.14
+    },
+    {
+      "status": 200,
+      "instance_id": "223dcc8caa4e",
+      "diagnosis_code": "Normal",
+      "latency_ms": 167.278
+    }
+  ],
+  "scenario": "one_replica",
+  "memory_after_run": {
+    "replicas": 1,
+    "usage": [
+      "sistema-multiagente-anemia-ia-ml-service-1|561.6MiB / 7.675GiB"
+    ]
+  }
+}

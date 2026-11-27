@@ -58,6 +58,7 @@ class PredictionResponse(BaseModel):
     probability: float
     class_probabilities: Dict[str, float]
     hbc: float
+    ml_instance_id: Optional[str] = None
 
 
 class ModelStatus(BaseModel):

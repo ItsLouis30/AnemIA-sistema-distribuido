@@ -30,4 +30,5 @@ def predict(req: PredictRequest):
         probability=result["probability"],
         class_probabilities=result["class_probabilities"],
         hbc=result["hbc"],
+        ml_instance_id=result.get("ml_instance_id"),
     )
