@@ -1,9 +1,9 @@
 # ============================================================
 #  AnemIA · docker-compose.yml
 #  Servicios: frontend · backend/gateway · ml-service · xai-service · db
-#             pgadmin (opcional); red privada y cierre de puertos en Fase 5
+#             pgadmin (opcional, solo perfil tools)
 #  Uso:  docker compose up --build
-#  Puertos host: frontend 3000 · gateway 8000 · ML 8001 · XAI 8002 · DB 5433
+#  Puertos host: frontend 3000 · gateway 8000
 # ============================================================
 
 services:
@@ -13,8 +13,10 @@ services:
       dockerfile: Dockerfile.xai
     environment:
       ANEMIA_INSTANCE_ID: xai-1
-    ports:
-      - "8002:8002"
+    expose:
+      - "8002"
+    networks:
+      - core
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health/ready', timeout=10)"]
       interval: 15s
@@ -27,8 +29,10 @@ services:
       dockerfile: Dockerfile.ml
     environment:
       ANEMIA_INSTANCE_ID: ml-1
-    ports:
-      - "8001:8001"
+    expose:
+      - "8001"
+    networks:
+      - core
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health/ready', timeout=10)"]
       interval: 15s
@@ -43,10 +47,10 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: ${POSTGRES_DB:-anemia_db}
-    ports:
-      # host:contenedor — el host usa POSTGRES_PORT (5433 por defecto) para
-      # no chocar con otro PostgreSQL; el contenedor escucha en 5432.
-      - "${POSTGRES_PORT:-5433}:5432"
+    expose:
+      - "5432"
+    networks:
+      - core
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
@@ -68,6 +72,9 @@ services:
         condition: service_healthy
       ml-service:
         condition: service_healthy
+    networks:
+      - edge
+      - core
     # Carga TODO el .env de la raíz (incluida GEMINI_API_KEY y la cadena de
     # modelos) dentro del contenedor. Las claves repetidas en `environment:`
     # tienen prioridad sobre `env_file`, así que los overrides de red Docker
@@ -82,6 +89,11 @@ services:
       ENVIRONMENT: production
     ports:
       - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready', timeout=5)"]
+      interval: 15s
+      timeout: 7s
+      retries: 4
 
   frontend:
     build:
@@ -92,9 +104,17 @@ services:
     container_name: anemia_frontend
     restart: unless-stopped
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     ports:
       - "3000:3000"
+    networks:
+      - edge
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
 
   pgadmin:
     image: dpage/pgadmin4:latest
@@ -105,9 +125,17 @@ services:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@anemia.local}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-admin}
     ports:
-      - "5050:80"
+      - "127.0.0.1:5050:80"
+    networks:
+      - edge
+      - core
     depends_on:
       - db
 
 volumes:
   postgres_data:
+
+networks:
+  edge:
+  core:
+    internal: true

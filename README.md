@@ -85,7 +85,7 @@ Variables relevantes:
 
 | Variable | Por defecto | Para qué sirve |
 |----------|-------------|----------------|
-| `DATABASE_URL` | `…@db:5432/anemia_db` | Conexión SQLAlchemy. En **local sin Docker** usa `localhost:5433` (ver nota). |
+| `DATABASE_URL` | `…@db:5432/anemia_db` | Conexión SQLAlchemy interna. En modo local sin Compose requiere un PostgreSQL accesible desde el host. |
 | `ML_SERVICE_URL` | `http://localhost:8001` | Endpoint HTTP de inferencia (`http://ml-service:8001` en Compose). |
 | `XAI_SERVICE_URL` | `http://localhost:8002` | Endpoint HTTP de explicaciones (`http://xai-service:8002` en Compose). |
 | `CORS_ORIGINS` | `http://localhost:3000` | Orígenes permitidos para el frontend. |
@@ -157,9 +157,9 @@ npm start                                # http://localhost:3000
 > o un entrenamiento nuevo con su propia evaluación y manifiesto.
 
 > [!NOTE]
-> **Sin PostgreSQL** la API funciona igual: solo se desactiva la persistencia. Para
-> habilitarla en local, ajusta `DATABASE_URL` a `…@localhost:5433/…` y carga el esquema
-> con `psql "$DATABASE_URL" -f database/init.sql`.
+> **Sin PostgreSQL** la API puede responder sin persistencia. En la topología Compose
+> de Fase 5, PostgreSQL solo está en la red interna; para ejecutar el gateway fuera de
+> Compose se necesita un PostgreSQL local o un mapeo de puerto de desarrollo explícito.
 
 ### Opción B — Docker Compose
 
@@ -172,18 +172,16 @@ docker compose up --build
 |----------|-----|
 | Frontend | http://localhost:3000 |
 | API + Swagger | http://localhost:8000/docs |
-| ML (prueba de Fase 4) | http://localhost:8001/docs |
-| XAI (prueba de Fase 4) | http://localhost:8002/docs |
-| PostgreSQL | `localhost:5433` (mapeado; interno `5432`) |
+| ML, XAI y PostgreSQL | Solo DNS interno de Compose (`ml-service:8001`, `xai-service:8002`, `db:5432`) |
 
-Los puertos de ML, XAI y PostgreSQL permanecen publicados para las pruebas de esta fase. La Fase 5 cerrará su acceso externo y dejará el gateway como único punto público del backend.
+Compose publica únicamente frontend y gateway. Los cinco servicios tienen health checks; el frontend espera al gateway sano, que a su vez espera a ML y PostgreSQL. XAI no bloquea el arranque del gateway porque su fallo se informa como `DEGRADED`. Véase el [cierre de Fase 5](docs/ANEMIA_V2_FASE5.md).
 
 > [!NOTE]
 > En Docker, `docker-compose.yml` carga el `.env` de la raíz en el backend vía `env_file`,
 > por lo que el agente de recomendaciones usa **Gemini** si `GEMINI_API_KEY` está definida (si
 > no, cae al **fallback MINSA**). No pongas la clave en `docker-compose.yml`: déjala en `.env`.
 
-Comandos completos y guía de prueba manual en [`COMANDOS_EJECUCION.md`](COMANDOS_EJECUCION.md); instalación detallada en [`docs/setup.md`](docs/setup.md).
+Comandos de Compose y topología en [la guía Docker](docs/docker.md); instalación detallada en [`docs/setup.md`](docs/setup.md).
 
 ## API
 

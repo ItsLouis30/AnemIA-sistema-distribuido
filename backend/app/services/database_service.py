@@ -27,7 +27,7 @@ logger = get_logger("database_service")
 
 
 def persist_run(run_id: str, report: Dict[str, Any]) -> bool:
-    """Guarda evaluación, predicción, explicación, recomendación y logs."""
+    """Guarda estado y logs incluso si ML falló; nunca inventa una predicción."""
     if not db_available(refresh=True):
         return False
     try:
@@ -70,27 +70,29 @@ def persist_run(run_id: str, report: Dict[str, Any]) -> bool:
             db.add(evaluation)
             db.flush()
 
-            prediction = Prediction(
-                evaluation_id=evaluation.id,
-                model_name=pred.get("model", "random_forest"),
-                diagnosis_code=pred.get("diagnosis_code", "Normal"),
-                diagnosis_label=pred.get("diagnosis_label", "Normal"),
-                probability=float(pred.get("probability", 0)),
-                class_probabilities=json.dumps(pred.get("class_probabilities", {})),
-            )
-            db.add(prediction)
-            db.flush()
+            if pred:
+                prediction = Prediction(
+                    evaluation_id=evaluation.id,
+                    model_name=pred["model"],
+                    diagnosis_code=pred["diagnosis_code"],
+                    diagnosis_label=pred["diagnosis_label"],
+                    probability=float(pred["probability"]),
+                    class_probabilities=json.dumps(pred["class_probabilities"]),
+                )
+                db.add(prediction)
+                db.flush()
 
-            db.add(Explanation(
-                prediction_id=prediction.id, method="shap+lime" if expl else "unavailable",
-                payload=json.dumps(expl, ensure_ascii=False)[:60000],
-            ))
-            db.add(Recommendation(
-                prediction_id=prediction.id,
-                diagnosis_code=rec.get("diagnosis_code", "Normal"),
-                title=rec.get("title", ""),
-                items=json.dumps(rec.get("items", []), ensure_ascii=False),
-            ))
+                db.add(Explanation(
+                    prediction_id=prediction.id, method="shap+lime" if expl else "unavailable",
+                    payload=json.dumps(expl, ensure_ascii=False)[:60000],
+                ))
+                if rec:
+                    db.add(Recommendation(
+                        prediction_id=prediction.id,
+                        diagnosis_code=rec["diagnosis_code"],
+                        title=rec["title"],
+                        items=json.dumps(rec.get("items", []), ensure_ascii=False),
+                    ))
             for log in report.get("agent_logs", []):
                 db.add(AgentLog(
                     run_id=run_id, trace_id=report.get("trace_id"),

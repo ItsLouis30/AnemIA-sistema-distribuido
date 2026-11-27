@@ -927,17 +927,21 @@ El gateway ya no contiene `.joblib` ni explicadores. Mantiene el módulo de regl
 
 ### Fase 5 — Composición distribuida, DNS y persistencia
 
+**Estado actual:** completada el 2026-11-27. Evidencia, topología y límites: `docs/ANEMIA_V2_FASE5.md`.
+
 Tareas:
 
-- [ ] consolidar Compose con `frontend`, `gateway`, `ml-service`, `xai-service` y `db`;
-- [ ] añadir redes internas, nombres de servicio y health checks;
-- [ ] publicar solo frontend/gateway; mantener ML, XAI y BD en red interna;
-- [ ] hacer que el gateway sea el único escritor de la BD clínica;
-- [ ] persistir estados y versiones correlacionados por `run_id`;
-- [ ] probar arranque limpio, orden de readiness, reinicios y volumen persistente;
-- [ ] documentar transparencia de acceso y ubicación.
+- [x] consolidar Compose con `frontend`, `backend` (gateway), `ml-service`, `xai-service` y `db`;
+- [x] añadir redes internas, nombres de servicio y health checks;
+- [x] publicar solo frontend/gateway; mantener ML, XAI y BD en red interna;
+- [x] hacer que el gateway sea el único escritor de la BD clínica;
+- [x] persistir estados y versiones correlacionados por `run_id`;
+- [x] probar arranque desde contenedores detenidos, orden de readiness, reinicios y volumen persistente;
+- [x] documentar transparencia de acceso y ubicación.
 
 **Criterio de salida:** `docker compose ps` muestra cinco componentes funcionales; una ejecución completa atraviesa procesos distintos mediante REST/JSON y DNS interno.
+
+La prueba de arranque conservó el volumen existente; no se borraron datos para simular una base vacía. Las cinco sondas quedaron `healthy`. El perfil opcional de pgAdmin no forma parte de la topología normal.
 
 ### Fase 6 — Réplicas, balanceo y tolerancia a fallos
 
@@ -1049,7 +1053,7 @@ Este es el orden de trabajo inmediato. No iniciar la extracción distribuida ant
 | 10 | `feat(resilience): add ml replicas and failure evidence` | balanceo, `instance_id`, pruebas de caída/recuperación y percentiles | commit 9 |
 | 11 | `docs(final): align report and presentation with evidence` | informe corregido, matriz implementado/propuesto/futuro y 5–10 diapositivas | evidencia de commits 1–10 |
 
-**Siguiente sesión:** iniciar la Fase 5. Consolidar la topología de cinco componentes, cerrar los puertos de ML/XAI/BD a la red interna, verificar arranque limpio y persistencia tras reinicios, y documentar DNS y transparencias.
+**Siguiente sesión:** iniciar la Fase 6. Eliminar `container_name` y `ANEMIA_INSTANCE_ID` fijos donde impidan escalar ML, añadir balanceo interno y medir distribución, latencias y continuidad ante caída de una réplica.
 
 ---
 

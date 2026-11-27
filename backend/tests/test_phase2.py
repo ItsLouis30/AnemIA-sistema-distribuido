@@ -85,7 +85,9 @@ def test_identity_and_state_are_persisted(monkeypatch):
     monkeypatch.setattr(database_service, "session_scope", temporary_session)
     identity = new_identity("random_forest")
     report = {**identity, "state": "COMPLETED", "case": EXAMPLE_CASE,
-              "prediction": {"model": "random_forest", "diagnosis_code": "Normal"},
+              "prediction": {"model": "random_forest", "diagnosis_code": "Normal",
+                             "diagnosis_label": "Normal", "probability": 98.0,
+                             "class_probabilities": {"Normal": 0.98}},
               "agent_logs": [{"agent": "data_agent", "status": "ok", "elapsed_ms": 1,
                               "message": "validado"}]}
     assert database_service.persist_run(identity["run_id"], report)

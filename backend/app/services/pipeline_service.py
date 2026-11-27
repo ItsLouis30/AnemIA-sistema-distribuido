@@ -35,6 +35,6 @@ def run_pipeline(case, model="random_forest"):
     if report["ok"] and xai_degraded:
         report["degradation_code"] = "XAI_DEGRADED"
     report["state"] = "FAILED" if not report["ok"] else ("DEGRADED" if xai_degraded else "COMPLETED")
-    report["persisted"] = persist_run(identity["run_id"], report) if report["ok"] else False
+    report["persisted"] = persist_run(identity["run_id"], report)
     logger.info("run_finished", extra={"identity": identity, "state": report["state"]})
     return report
