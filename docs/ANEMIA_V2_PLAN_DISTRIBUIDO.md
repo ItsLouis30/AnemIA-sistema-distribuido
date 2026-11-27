@@ -14,7 +14,7 @@ Este archivo debe ser el punto de partida de cualquier persona o IA que continú
 1. Leer completamente este documento.
 2. Verificar `git status --short --branch`, `git tag --list` y `git log --oneline --decorate -10`.
 3. Confirmar que el tag histórico `anemia-v1-original` sigue apuntando a `fa35893`.
-4. Continuar en `feature/anemIA-v2-distribuido`, creada desde el `main` corregido. Al 2026-11-27, `main`, `origin/main` y la rama v2 apuntan a `9b2d693`.
+4. Continuar en `feature/anemIA-v2-distribuido`, creada desde el `main` corregido. Al cerrar la Fase 0, `main` y `origin/main` apuntan a `9b2d693`; la rama v2 parte de esa base y su último commit previo a Fase 0 es `3fc9982`.
 5. No modificar ni mover el tag `anemia-v1-original`.
 6. No incluir `.env`, credenciales, datos clínicos reales ni artefactos privados en commits o imágenes públicas.
 7. Implementar por fases y mantener la interfaz pública de la v1 mientras se extraen servicios.
@@ -25,7 +25,7 @@ Este archivo debe ser el punto de partida de cualquier persona o IA que continú
 |---|---:|---|
 | `anemia-v1-original` | `fa35893` | Versión inicial preservada como referencia histórica. |
 | `main` | `9b2d693` | Línea base actual; añade este plan a las correcciones y archivos de despliegue de `e965042`. |
-| `feature/anemIA-v2-distribuido` | `9b2d693` | Rama activa para implementar v2. Todavía no contiene extracción de servicios. |
+| `feature/anemIA-v2-distribuido` | `3fc9982` | Rama activa para implementar v2; incorpora la revisión del plan. Todavía no contiene extracción de servicios. |
 
 **Regla importante:** el tag original no contiene todas las correcciones posteriores. Volver a construir v2 directamente desde el tag haría perder cambios útiles. La rama v2 ya fue creada desde el `main` verificado; no debe recrearse ni moverse el tag histórico.
 
@@ -834,18 +834,18 @@ Las fases son acumulativas. No se inicia la extracción de servicios hasta super
 
 ### Fase 0 — Línea base y preparación del entorno
 
-**Estado actual:** parcialmente completada.
+**Estado actual:** completada el 2026-11-27. Evidencia: `docs/ANEMIA_V1_BASELINE_2026-11-27.md`.
 
 Tareas:
 
 - [x] rama `feature/anemIA-v2-distribuido` creada desde `main`;
 - [x] tag `anemia-v1-original` verificado en `fa35893`;
-- [ ] instalar el entorno reproducible desde `uv.lock`/requisitos y ejecutar la suite existente;
-- [ ] registrar versiones de Python, Node, Docker y librerías ML/XAI;
-- [ ] crear un inventario de endpoints, contenedores y contratos v1;
-- [ ] medir latencia y memoria de `/predict`, SHAP, LIME y `/agents/run`;
-- [ ] calcular checksums de datasets y artefactos;
-- [ ] confirmar el diagrama de procesos v1.
+- [x] instalar el entorno reproducible desde requisitos y ejecutar la suite existente;
+- [x] registrar versiones de Python, Node, Docker y librerías ML/XAI;
+- [x] crear un inventario de endpoints, contenedores y contratos v1;
+- [x] medir latencia y memoria de `/predict`, SHAP, LIME y `/agents/run`;
+- [x] calcular checksums de datasets y artefactos;
+- [x] confirmar el diagrama de procesos v1.
 
 **Criterio de salida:** la v1 se reconstruye desde cero, sus pruebas se ejecutan y existe una medición de referencia.
 
@@ -1035,7 +1035,7 @@ Este es el orden de trabajo inmediato. No iniciar la extracción distribuida ant
 | 10 | `feat(resilience): add ml replicas and failure evidence` | balanceo, `instance_id`, pruebas de caída/recuperación y percentiles | commit 9 |
 | 11 | `docs(final): align report and presentation with evidence` | informe corregido, matriz implementado/propuesto/futuro y 5–10 diapositivas | evidencia de commits 1–10 |
 
-**Primera sesión recomendada:** ejecutar la Fase 0, abrir los commits 1–3 y no tocar aún Docker/servicios. La primera decisión de implementación es convertir las tablas clínicas corregidas en una única fuente versionada reutilizable, sin duplicarlas entre gateway, ML y pruebas.
+**Siguiente sesión:** con la Fase 0 ya cerrada, abrir los commits 1–3 y no separar todavía servicios. La primera decisión de implementación es convertir las tablas clínicas corregidas en una única fuente versionada reutilizable, sin duplicarlas entre gateway, ML y pruebas.
 
 ---
 
@@ -1305,6 +1305,7 @@ No deben presentarse como hechos hasta medirlos o decidirlos:
 | SQL inicial | `database/schema.sql`, `database/seed.sql` |
 | Contratos actuales | `backend/app/schemas/`, `frontend/src/types/` |
 | Pruebas actuales | `backend/tests/` |
+| Evidencia de Fase 0 | `docs/ANEMIA_V1_BASELINE_2026-11-27.md` |
 
 ---
 
