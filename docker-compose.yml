@@ -1,12 +1,26 @@
 # ============================================================
 #  AnemIA · docker-compose.yml
-#  Servicios: db (PostgreSQL) · backend (FastAPI) · frontend (React/Webpack)
-#             pgadmin (opcional)
+#  Servicios: frontend · backend/gateway · ml-service · xai-service · db
+#             pgadmin (opcional); red privada y cierre de puertos en Fase 5
 #  Uso:  docker compose up --build
-#  Puertos: backend 8000 · frontend 3000 · postgres 5432 · pgadmin 5050
+#  Puertos host: frontend 3000 · gateway 8000 · ML 8001 · XAI 8002 · DB 5433
 # ============================================================
 
 services:
+  xai-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.xai
+    environment:
+      ANEMIA_INSTANCE_ID: xai-1
+    ports:
+      - "8002:8002"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health/ready', timeout=10)"]
+      interval: 15s
+      timeout: 15s
+      retries: 3
+
   ml-service:
     build:
       context: .
@@ -63,12 +77,11 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-anemia_db}
       ML_SERVICE_URL: http://ml-service:8001
+      XAI_SERVICE_URL: http://xai-service:8002
       CORS_ORIGINS: http://localhost:3000
       ENVIRONMENT: production
     ports:
       - "8000:8000"
-    volumes:
-      - ./ml/saved_models:/app/ml/saved_models
 
   frontend:
     build:

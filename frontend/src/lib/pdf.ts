@@ -363,6 +363,14 @@ export async function buildClinicalPdf(
       barRow(ctx, f.label, f.weight_norm / maxNorm, f.weight_norm.toFixed(2))
     })
     ctx.y += 2
+  } else if (report.degradation_code === 'XAI_DEGRADED') {
+    sectionTitle(ctx, 'Explicabilidad (XAI)')
+    ensureSpace(ctx, 7)
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(8)
+    setText(doc, MUTED)
+    doc.text('Explicación no disponible; predicción y recomendaciones conservadas.', M + 1, ctx.y + 3)
+    ctx.y += 7
   }
 
   // 7 · Recomendaciones

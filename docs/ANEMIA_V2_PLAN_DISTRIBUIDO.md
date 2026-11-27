@@ -3,7 +3,7 @@
 > Documento de continuidad técnica para el curso de Sistemas Distribuidos.  
 > Estado del análisis: 2026-11-27.
 > Alcance: describir la versión funcional actual, precisar qué debe distribuirse y dejar una ruta de implementación verificable.  
-> Implementadas las Fases 0–3; XAI continúa local hasta la Fase 4 y la composición distribuida completa corresponde a las Fases 5–6.
+> Implementadas las Fases 0–4; la composición distribuida completa y las pruebas de réplicas corresponden a las Fases 5–6.
 
 ---
 
@@ -908,18 +908,22 @@ La predicción y el estado ML del gateway ya cruzan REST y no importan `ml.infer
 
 ### Fase 4 — Extraer `xai-service` y degradación parcial
 
+**Estado actual:** completada el 2026-11-27. Evidencia y límites: `docs/ANEMIA_V2_FASE4.md`.
+
 Tareas:
 
-- [ ] crear `services/xai_service` con FastAPI y Dockerfile propios;
-- [ ] exponer `/v1/explanations` y health/readiness;
-- [ ] cargar el mismo artefacto inmutable y verificar `model_version`/checksum;
-- [ ] devolver por separado método solicitado y método efectivo;
-- [ ] cachear SHAP global y reutilizar el explicador LIME cuando sea seguro;
-- [ ] limitar tiempo y concurrencia de XAI;
-- [ ] implementar timeout y estado `XAI_DEGRADED` en el gateway;
-- [ ] demostrar que la predicción continúa cuando XAI está apagado y que se recupera al levantarlo.
+- [x] crear `services/xai_service` con FastAPI y Dockerfile propios;
+- [x] exponer `/v1/explanations` y health/readiness;
+- [x] cargar el mismo artefacto inmutable y verificar `model_version`/checksum;
+- [x] devolver por separado método solicitado y método efectivo;
+- [x] cachear SHAP global y reutilizar el explicador LIME cuando sea seguro;
+- [x] limitar tiempo de espera del gateway y concurrencia de XAI;
+- [x] implementar timeout y estado `XAI_DEGRADED` en el gateway;
+- [x] demostrar que la predicción continúa cuando XAI está apagado y que se recupera al levantarlo.
 
 **Criterio de salida:** XAI es un proceso independiente y no crítico; una caída se refleja como degradación explícita sin perder la predicción.
+
+El gateway ya no contiene `.joblib` ni explicadores. Mantiene el módulo de reglas clínicas compartidas (`ml.preprocessing_pipeline`) para Hb corregida y clasificación normativa; ninguna inferencia de modelo se ejecuta allí.
 
 ### Fase 5 — Composición distribuida, DNS y persistencia
 
@@ -1045,7 +1049,7 @@ Este es el orden de trabajo inmediato. No iniciar la extracción distribuida ant
 | 10 | `feat(resilience): add ml replicas and failure evidence` | balanceo, `instance_id`, pruebas de caída/recuperación y percentiles | commit 9 |
 | 11 | `docs(final): align report and presentation with evidence` | informe corregido, matriz implementado/propuesto/futuro y 5–10 diapositivas | evidencia de commits 1–10 |
 
-**Siguiente sesión:** iniciar la Fase 4 con la extracción de XAI. Eliminar entonces la carga local de artefactos desde el gateway, mantener el mismo checksum que ML y demostrar degradación parcial de explicaciones sin perder una predicción válida.
+**Siguiente sesión:** iniciar la Fase 5. Consolidar la topología de cinco componentes, cerrar los puertos de ML/XAI/BD a la red interna, verificar arranque limpio y persistencia tras reinicios, y documentar DNS y transparencias.
 
 ---
 

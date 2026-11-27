@@ -45,7 +45,7 @@ class Orchestrator:
         for agent in self.pipeline:
             log = agent.run(context)
             self._record(context, log)
-            if log.status == "error":
+            if log.status == "error" and agent.name != "explainability_agent":
                 # Se detiene la cadena ante un error crítico de validación/datos.
                 break
 
@@ -91,5 +91,7 @@ class Orchestrator:
                 (log["message"] for log in context["agent_logs"] if log["status"] == "error"),
                 "No se obtuvo predicción"),
             "error_code": context.get("error_code"),
+            "degradation_code": context.get("degradation_code"),
+            "xai_error_code": context.get("xai_error_code"),
             **context["identity"],
         }

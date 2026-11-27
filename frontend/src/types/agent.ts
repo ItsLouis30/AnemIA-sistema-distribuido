@@ -20,6 +20,8 @@ export interface Recommendation {
 
 export interface AgentRunReport {
   ok: boolean
+  state?: 'COMPLETED' | 'DEGRADED' | 'FAILED'
+  degradation_code?: string | null
   run_id?: string
   generated_at: string
   model?: string
@@ -36,7 +38,7 @@ export interface AgentRunReport {
     shap: ShapResult
     lime: ExplanationResult
     top_factor: string
-  }
+  } | null
   recommendation?: Recommendation
   monitoring?: {
     total_elapsed_ms: number

@@ -82,7 +82,7 @@ def persist_run(run_id: str, report: Dict[str, Any]) -> bool:
             db.flush()
 
             db.add(Explanation(
-                prediction_id=prediction.id, method="shap+lime",
+                prediction_id=prediction.id, method="shap+lime" if expl else "unavailable",
                 payload=json.dumps(expl, ensure_ascii=False)[:60000],
             ))
             db.add(Recommendation(

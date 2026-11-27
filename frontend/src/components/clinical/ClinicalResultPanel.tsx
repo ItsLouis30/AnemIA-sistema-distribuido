@@ -55,6 +55,12 @@ export default function ClinicalResultPanel({ report, agents, onBack }: Props) {
         )}
       </div>
 
+      {report?.degradation_code === 'XAI_DEGRADED' && (
+        <p role="status" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-800">
+          Explicación XAI incompleta; la predicción sigue disponible.
+        </p>
+      )}
+
       {/* Pestañas con indicador animado compartido */}
       <LayoutGroup>
         <div className="flex gap-0.5 border-b border-slate-200 px-2 py-2" role="tablist">

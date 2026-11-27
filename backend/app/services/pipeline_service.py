@@ -28,10 +28,12 @@ def run_pipeline(case, model="random_forest"):
                 "class_probabilities", "hbc", "metrics")
         })
     expl = report.get("explainability") or {}
-    xai_degraded = not expl or any(
+    xai_degraded = not expl or not expl.get("factors") or any(
         (expl.get(key) or {}).get("method") not in (None, expected)
         for key, expected in (("lime", "lime"),)
     ) or (expl.get("shap") or {}).get("local", {}).get("method") not in (None, "shap")
+    if report["ok"] and xai_degraded:
+        report["degradation_code"] = "XAI_DEGRADED"
     report["state"] = "FAILED" if not report["ok"] else ("DEGRADED" if xai_degraded else "COMPLETED")
     report["persisted"] = persist_run(identity["run_id"], report) if report["ok"] else False
     logger.info("run_finished", extra={"identity": identity, "state": report["state"]})

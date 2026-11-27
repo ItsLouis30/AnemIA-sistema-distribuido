@@ -40,3 +40,5 @@ class AgentRunResponse(BaseModel):
     agent_logs: List[Dict[str, Any]] = []
     error: Optional[str] = None
     error_code: Optional[str] = None
+    degradation_code: Optional[str] = None
+    xai_error_code: Optional[str] = None

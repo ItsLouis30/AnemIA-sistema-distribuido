@@ -10,6 +10,7 @@ recurre a `feature_importances_` como respaldo para no romper la demo.
 from __future__ import annotations
 
 from typing import Dict, List
+from functools import lru_cache
 
 import numpy as np
 
@@ -18,7 +19,7 @@ from explainability.explanation_utils import (
     get_feature_names,
     to_frontend_payload,
 )
-from ml.inference import load_model
+from services.ml_service.artifacts import load as load_model
 from ml.preprocessing_pipeline import case_to_frame
 
 
@@ -41,6 +42,7 @@ def _predicted_class_weights(shap_values, pred_idx: int) -> np.ndarray:
     raise ValueError(f"Forma SHAP no soportada: {arr.shape}")
 
 
+@lru_cache(maxsize=8)
 def global_importance(model_name: str = "random_forest", top_k: int = 6) -> List[Dict]:
     """Importancia global de variables a partir del modelo entrenado."""
     artifact = load_model(model_name)

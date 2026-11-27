@@ -38,24 +38,20 @@ En la sierra peruana, la altitud eleva la concentración de hemoglobina y distor
 
 ## Arquitectura
 
-Tres capas desacopladas, orquestadas con Docker Compose:
+La v2 en desarrollo separa inferencia y explicaciones en procesos FastAPI propios:
 
 ```
-┌─────────────────────┐     ┌──────────────────────┐     ┌─────────────────────────────┐
-│  Frontend (SPA)     │     │  Backend (API)       │     │  Capa inteligente           │
-│  React + TS + TSX   │ ──▶ │  FastAPI + Uvicorn   │ ──▶ │  agents/ · ml/ · explainability/ │
-│  Webpack 5 · :3000  │     │  SQLAlchemy · :8000  │     │  scikit-learn · XGBoost · SHAP/LIME │
-└─────────────────────┘     └──────────┬───────────┘     └─────────────────────────────┘
-                                        │
-                                        ▼
-                               PostgreSQL (:5432)
+Frontend :3000 ──REST──▶ Gateway FastAPI :8000
+                              ├──REST──▶ ml-service :8001 (RF / XGBoost)
+                              ├──REST──▶ xai-service :8002 (SHAP / LIME)
+                              └──SQL───▶ PostgreSQL :5432
 ```
 
-Detalle en [`docs/architecture.md`](docs/architecture.md).
+El avance distribuido y sus límites están en el [plan maestro](docs/ANEMIA_V2_PLAN_DISTRIBUIDO.md) y el [cierre de Fase 4](docs/ANEMIA_V2_FASE4.md).
 
 ## Sistema multiagente
 
-El `Orchestrator` ejecuta los agentes de forma secuencial y se detiene ante el primer error crítico; el agente de monitoreo siempre corre al final para cerrar la auditoría.
+El `Orchestrator` ejecuta los agentes de forma secuencial. Se detiene ante un error crítico de predicción; si XAI falla, conserva la predicción, continúa a recomendaciones y marca la respuesta `DEGRADED`. El agente de monitoreo siempre cierra la auditoría.
 
 | # | Agente | Rol |
 |---|--------|-----|
@@ -90,6 +86,8 @@ Variables relevantes:
 | Variable | Por defecto | Para qué sirve |
 |----------|-------------|----------------|
 | `DATABASE_URL` | `…@db:5432/anemia_db` | Conexión SQLAlchemy. En **local sin Docker** usa `localhost:5433` (ver nota). |
+| `ML_SERVICE_URL` | `http://localhost:8001` | Endpoint HTTP de inferencia (`http://ml-service:8001` en Compose). |
+| `XAI_SERVICE_URL` | `http://localhost:8002` | Endpoint HTTP de explicaciones (`http://xai-service:8002` en Compose). |
 | `CORS_ORIGINS` | `http://localhost:3000` | Orígenes permitidos para el frontend. |
 | `DEFAULT_MODEL` | `random_forest` | Modelo por defecto (`random_forest` \| `xgboost`). |
 | `REACT_APP_API_URL` | `http://localhost:8000` | URL del backend que consume el frontend. |
@@ -103,7 +101,7 @@ Variables relevantes:
 > no la compartas en capturas ni repos públicos; rótala si se filtra. `.env.example`
 > va siempre con `GEMINI_API_KEY` vacío.
 
-### Opción A — Local (recomendado)
+### Opción A — Local
 
 **1. Entorno Python (con `uv`):**
 
@@ -123,17 +121,19 @@ limpio; si partes del export crudo de RENIPRESS, ejecútalo de nuevo:
 python ml/etl_clean_dataset.py           # imputa, normaliza y deja el CSV listo (in place)
 ```
 
-**3. Entrenar los modelos** (requerido la primera vez; genera `ml/saved_models/*.joblib`):
+**3. Preparar los modelos** si faltan los `.joblib`. Un reentrenamiento crea una versión nueva: repetir la evaluación de Fase 1, revisar sus casos golden y generar el manifiesto.
 
 ```bash
-python ml/train_random_forest.py         # ambos datasets (2024+2025), split 80/20 + SMOTE en train
+python ml/train_random_forest.py
 python ml/train_xgboost.py
-python ml/compare_models.py              # opcional: compara y elige el mejor por F1 macro
+python -m services.ml_service.build_manifest
 ```
 
-**4. Iniciar la API:**
+**4. Iniciar los tres procesos FastAPI** (cada comando en una terminal desde la raíz):
 
 ```bash
+uvicorn services.ml_service.main:app --host 0.0.0.0 --port 8001
+uvicorn services.xai_service.main:app --host 0.0.0.0 --port 8002
 uvicorn backend.app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
@@ -151,16 +151,17 @@ npm start                                # http://localhost:3000
 | API + Swagger | http://localhost:8000/docs |
 
 > [!IMPORTANT]
-> **Entrena los modelos antes de iniciar la API.** El backend carga los `.joblib` al
-> arrancar; si faltan, `ml/inference.py` los entrena automáticamente en la primera
-> predicción (más lento). El dashboard de métricas necesita modelos entrenados.
+> **Los servicios ML y XAI no entrenan al iniciar ni durante una petición.** Si faltan los
+> `.joblib` o no coinciden con el manifiesto, readiness devuelve 503. Los artefactos de
+> Fase 1 no están versionados en Git; una instalación limpia necesita una copia evaluada
+> o un entrenamiento nuevo con su propia evaluación y manifiesto.
 
 > [!NOTE]
 > **Sin PostgreSQL** la API funciona igual: solo se desactiva la persistencia. Para
 > habilitarla en local, ajusta `DATABASE_URL` a `…@localhost:5433/…` y carga el esquema
 > con `psql "$DATABASE_URL" -f database/init.sql`.
 
-### Opción B — Docker (alternativa)
+### Opción B — Docker Compose
 
 ```bash
 cp .env.example .env
@@ -171,7 +172,11 @@ docker compose up --build
 |----------|-----|
 | Frontend | http://localhost:3000 |
 | API + Swagger | http://localhost:8000/docs |
+| ML (prueba de Fase 4) | http://localhost:8001/docs |
+| XAI (prueba de Fase 4) | http://localhost:8002/docs |
 | PostgreSQL | `localhost:5433` (mapeado; interno `5432`) |
+
+Los puertos de ML, XAI y PostgreSQL permanecen publicados para las pruebas de esta fase. La Fase 5 cerrará su acceso externo y dejará el gateway como único punto público del backend.
 
 > [!NOTE]
 > En Docker, `docker-compose.yml` carga el `.env` de la raíz en el backend vía `env_file`,
@@ -216,6 +221,7 @@ frontend/         SPA React + Webpack (pages, components/dashboard, hooks, servi
 agents/           6 agentes + orquestador · agents/llm/ (cliente Gemini)
 ml/               ETL, preprocesamiento, entrenamiento RF/XGB (SMOTE), evaluación e inferencia
 explainability/   SHAP y LIME
+services/         APIs independientes de ML y XAI, y manifiesto de artefactos
 database/         schema.sql, seed.sql, migraciones (Alembic)
 data/             dataset2025.csv + dataset2024.csv (entrenamiento) · raw/ (crudo) · sample/
 notebooks/        EDA, entrenamiento, XAI y demo del pipeline

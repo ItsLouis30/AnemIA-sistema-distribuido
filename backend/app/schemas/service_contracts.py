@@ -41,14 +41,19 @@ class XAIExplainRequest(BaseModel):
     identity: ServiceIdentity
     case: CaseInput
     model: ModelName
-    diagnosis_code: str
+    diagnosis_code: Optional[str] = None
+    method: Literal["combined", "shap", "lime"] = "combined"
 
 
 class XAIExplainResponse(BaseModel):
     identity: ServiceIdentity
-    method_requested: str
+    method_requested: Literal["combined", "shap", "lime"]
     method_effective: str
     factors: list[Dict[str, Any]]
+    shap: Optional[Dict[str, Any]] = None
+    lime: Optional[Dict[str, Any]] = None
+    top_factor: Optional[str] = None
+    served_by: str
 
 
 class ServiceError(BaseModel):

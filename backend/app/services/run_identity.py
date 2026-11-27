@@ -6,7 +6,7 @@ import uuid
 from functools import lru_cache
 from pathlib import Path
 
-SERVICE_VERSION = "3.0.0"
+SERVICE_VERSION = "4.0.0"
 INSTANCE_ID = os.environ.get("ANEMIA_INSTANCE_ID") or socket.gethostname()
 MANIFEST_PATH = Path(__file__).resolve().parents[3] / "services/ml_service/model_manifest.json"
 

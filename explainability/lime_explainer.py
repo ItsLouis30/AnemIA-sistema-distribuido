@@ -11,6 +11,7 @@ modelo para mantener operativa la demo.
 from __future__ import annotations
 
 from typing import Dict, List
+from functools import lru_cache
 
 import numpy as np
 
@@ -19,17 +20,31 @@ from explainability.explanation_utils import (
     get_feature_names,
     to_frontend_payload,
 )
-from ml.inference import load_model
+from services.ml_service.artifacts import load as load_model, manifest
 from ml.preprocessing_pipeline import (
     CLASS_ORDER,
     case_to_frame,
     load_dataset,
     split_xy,
 )
-from ml.inference import SAVED_MODELS_DIR  # noqa: F401  (ruta de artefactos)
 
 # Pequeña muestra de referencia para que LIME estime distribuciones.
 _BACKGROUND_CACHE: Dict[str, np.ndarray] = {}
+
+
+@lru_cache(maxsize=4)
+def _explainer(model_name: str, model_version: str):
+    from lime.lime_tabular import LimeTabularExplainer
+
+    artifact = load_model(model_name)
+    preprocessor = artifact["pipeline"].named_steps["preprocessor"]
+    return LimeTabularExplainer(
+        training_data=_background(preprocessor),
+        feature_names=get_feature_names(preprocessor),
+        class_names=artifact.get("classes", CLASS_ORDER),
+        discretize_continuous=True,
+        mode="classification",
+    )
 
 
 def _background(preprocessor, n: int = 500) -> np.ndarray:
@@ -63,16 +78,7 @@ def local_explanation(case: dict, model_name: str = "random_forest",
 
     method = "lime"
     try:
-        from lime.lime_tabular import LimeTabularExplainer
-
-        bg = _background(preprocessor)
-        explainer = LimeTabularExplainer(
-            training_data=bg,
-            feature_names=feature_names,
-            class_names=artifact.get("classes", CLASS_ORDER),
-            discretize_continuous=True,
-            mode="classification",
-        )
+        explainer = _explainer(model_name, manifest()["models"][model_name]["sha256"])
         pred_idx = int(np.argmax(model.predict_proba(X_t.reshape(1, -1))[0]))
         exp = explainer.explain_instance(
             X_t,

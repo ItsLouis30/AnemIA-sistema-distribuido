@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any, Dict
 
 from agents.base import Agent
-from explainability import lime_explainer, shap_explainer
+from backend.app.services.xai_client import XAIServiceError, explain
 
 
 class ExplainabilityAgent(Agent):
@@ -20,18 +20,13 @@ class ExplainabilityAgent(Agent):
         case = context["case"]
         model_name = context.get("model", "random_forest")
 
-        shap_local = shap_explainer.local_explanation(case, model_name)
-        shap_global = shap_explainer.global_importance(model_name)
-        lime_local = lime_explainer.local_explanation(case, model_name)
-
-        top = shap_local.get("factors") or shap_global
-        top_factor = top[0]["label"] if top else "—"
-
-        result = {
-            "_message": f"Factor más influyente: {top_factor}.",
-            "shap": {"global": shap_global, "local": shap_local},
-            "lime": lime_local,
-            "top_factor": top_factor,
-        }
+        try:
+            result = explain(case, model_name, context["identity"],
+                             context["prediction"]["diagnosis_code"])
+        except XAIServiceError as exc:
+            context["degradation_code"] = "XAI_DEGRADED"
+            context["xai_error_code"] = exc.code
+            raise
+        result["_message"] = f"Factor más influyente: {result['top_factor']}."
         context["explainability"] = result
         return result

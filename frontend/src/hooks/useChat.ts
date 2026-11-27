@@ -280,6 +280,10 @@ export function useChat() {
           })
         }
 
+        if (result.degradation_code === 'XAI_DEGRADED') {
+          addMessage({ role: 'system', content: '⚠ La explicación XAI no estuvo disponible por completo. El diagnóstico y las recomendaciones se conservaron.' })
+        }
+
         if (result.recommendation) {
           setPhase('recommendation')
           addMessage({

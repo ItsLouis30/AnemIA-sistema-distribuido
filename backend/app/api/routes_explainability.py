@@ -10,6 +10,7 @@ from fastapi import APIRouter, HTTPException
 
 from backend.app.schemas import PredictRequest
 from backend.app.services.explainability_service import lime_explanation, shap_explanation
+from backend.app.services.xai_client import XAIServiceError
 
 router = APIRouter(prefix="/explain", tags=["explainability"])
 
@@ -18,6 +19,9 @@ router = APIRouter(prefix="/explain", tags=["explainability"])
 def explain_shap(req: PredictRequest):
     try:
         return shap_explanation(req.case.model_dump(), req.model)
+    except XAIServiceError as exc:
+        raise HTTPException(status_code=exc.status_code, detail={"code": exc.code,
+                                                                 "message": str(exc)}) from exc
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=f"Error SHAP: {exc}")
 
@@ -26,5 +30,8 @@ def explain_shap(req: PredictRequest):
 def explain_lime(req: PredictRequest):
     try:
         return lime_explanation(req.case.model_dump(), req.model)
+    except XAIServiceError as exc:
+        raise HTTPException(status_code=exc.status_code, detail={"code": exc.code,
+                                                                 "message": str(exc)}) from exc
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=f"Error LIME: {exc}")
