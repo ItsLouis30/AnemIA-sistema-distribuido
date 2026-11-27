@@ -32,7 +32,7 @@ En la sierra peruana, la altitud eleva la concentración de hemoglobina y distor
 - **Diagnóstico con ML** — Random Forest y XGBoost para clasificación multiclase (Normal · Leve · Moderada · Severa), con **balanceo SMOTE** sobre el conjunto de entrenamiento.
 - **Evaluación rica** — Accuracy, balanced accuracy, F1 macro/weighted, ROC-AUC, PR-AUC, MCC, Cohen's kappa, matriz de confusión y métricas por clase, en train y test.
 - **IA explicable (XAI)** — Importancia de factores por caso con SHAP y LIME, no solo el resultado.
-- **Recomendaciones con IA (Gemini)** — Un agente analiza el caso y la predicción y genera pautas cortas; si no hay API key o falla, cae a reglas MINSA-CRED.
+- **Recomendaciones referenciales** — Reglas locales MINSA-CRED por defecto; Gemini es opcional y requiere activación explícita para datos clínicos.
 - **Interfaz conversacional** — SPA tipo chat (React) con formulario clínico, panel de resultados, dashboard de métricas, reporte en PDF e historial local.
 - **Arquitectura multiagente auditable** — Cada paso del pipeline registra su estado y tiempos.
 
@@ -70,7 +70,7 @@ Detalle en [`docs/agents.md`](docs/agents.md).
 
 - [Python 3.11–3.13](https://www.python.org/) (fijado a 3.12) gestionado con [`uv`](https://github.com/astral-sh/uv) + [Node.js 20+](https://nodejs.org/) para el desarrollo local.
 - Opcional: [Docker](https://www.docker.com/) y Docker Compose (camino alternativo, ver más abajo).
-- Opcional: una **API key de [Google AI Studio](https://aistudio.google.com/app/apikey)** para el agente de recomendaciones (Gemini). Sin ella, el sistema sigue funcionando con reglas MINSA.
+- Opcional: una **API key de [Google AI Studio](https://aistudio.google.com/app/apikey)** y `GEMINI_ALLOW_EXTERNAL_CLINICAL=true` para Gemini. La configuración por defecto usa reglas locales.
 
 ### Configuración (`.env`)
 
@@ -92,6 +92,10 @@ Variables relevantes:
 | `DEFAULT_MODEL` | `random_forest` | Modelo por defecto (`random_forest` \| `xgboost`). |
 | `REACT_APP_API_URL` | `http://localhost:8000` | URL del backend que consume el frontend. |
 | `GEMINI_API_KEY` | *(vacío)* | API key de Gemini. **Vacío → el agente usa reglas MINSA** (no se rompe nada). |
+| `GEMINI_ALLOW_EXTERNAL_CLINICAL` | `false` | Activa explícitamente el envío de un contexto reducido a Gemini; la pregunta libre del chat también podría contener datos sensibles. |
+| `ADMIN_TOKEN` | *(vacío)* | Token para `/agents/logs` y `/dashboard`; vacío mantiene ambos endpoints cerrados. |
+| `MAX_REQUEST_BYTES` | `65536` | Tamaño máximo del cuerpo en el gateway. |
+| `RATE_LIMIT_PER_MINUTE` | `120` | Límite básico por IP y proceso gateway. |
 | `GEMINI_MODELS` | `gemini-3.1-flash-lite,gemini-2.5-flash,gemini-2.5-flash-lite,gemini-3.5-flash` | Cadena de modelos a intentar en orden (degradación automática). |
 | `GEMINI_MAX_OUTPUT_TOKENS` | `400` | Límite de tokens de salida (recomendaciones cortas, controla el gasto). |
 | `GEMINI_TEMPERATURE` | `0.4` | Creatividad de las recomendaciones. |
@@ -178,8 +182,8 @@ Compose publica únicamente frontend y gateway. Sus seis servicios lógicos tien
 
 > [!NOTE]
 > En Docker, `docker-compose.yml` carga el `.env` de la raíz en el backend vía `env_file`,
-> por lo que el agente de recomendaciones usa **Gemini** si `GEMINI_API_KEY` está definida (si
-> no, cae al **fallback MINSA**). No pongas la clave en `docker-compose.yml`: déjala en `.env`.
+> Gemini solo se usa si `GEMINI_API_KEY` está definida **y** `GEMINI_ALLOW_EXTERNAL_CLINICAL=true`.
+> En la demo, dejar esa opción en `false`. No pongas la clave en `docker-compose.yml`: déjala en `.env`.
 
 Comandos de Compose y topología en [la guía Docker](docs/docker.md); instalación detallada en [`docs/setup.md`](docs/setup.md).
 
@@ -193,10 +197,12 @@ Comandos de Compose y topología en [la guía Docker](docs/docker.md); instalaci
 | `POST` | `/explain/shap` | Explicación SHAP del caso. |
 | `POST` | `/explain/lime` | Explicación LIME del caso. |
 | `POST` | `/agents/run` | Ejecuta el pipeline multiagente completo. |
-| `GET`  | `/agents/logs` | Histórico de ejecuciones de agentes. |
-| `GET`  | `/dashboard` | Métricas agregadas para el panel. |
+| `GET`  | `/agents/logs` | Histórico de ejecuciones; exige `X-Admin-Token`. |
+| `GET`  | `/dashboard` | Métricas agregadas; exige `X-Admin-Token`. |
 
 Documentación interactiva en `/docs`; ejemplos en [`docs/api.md`](docs/api.md).
+
+La exposición final, el informe corregido y la evidencia de seguridad están en el [cierre de Fase 7](docs/ANEMIA_V2_FASE7.md). El historial de la interfaz se guarda en este navegador durante siete días y puede vaciarse desde la página de historial.
 
 ## Dataset
 

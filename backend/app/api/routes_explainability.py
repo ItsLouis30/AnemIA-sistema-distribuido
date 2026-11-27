@@ -23,7 +23,7 @@ def explain_shap(req: PredictRequest):
         raise HTTPException(status_code=exc.status_code, detail={"code": exc.code,
                                                                  "message": str(exc)}) from exc
     except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=500, detail=f"Error SHAP: {exc}")
+        raise HTTPException(status_code=500, detail={"code": "INTERNAL_ERROR"}) from exc
 
 
 @router.post("/lime")
@@ -34,4 +34,4 @@ def explain_lime(req: PredictRequest):
         raise HTTPException(status_code=exc.status_code, detail={"code": exc.code,
                                                                  "message": str(exc)}) from exc
     except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=500, detail=f"Error LIME: {exc}")
+        raise HTTPException(status_code=500, detail={"code": "INTERNAL_ERROR"}) from exc

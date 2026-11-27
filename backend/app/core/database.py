@@ -43,8 +43,8 @@ def db_available(refresh: bool = False) -> bool:
             with engine.connect() as conn:
                 conn.exec_driver_sql("SELECT 1")
             _db_available = True
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("Base de datos no disponible: %s", exc)
+        except Exception:  # noqa: BLE001
+            logger.warning("Base de datos no disponible")
             _db_available = False
     return _db_available
 

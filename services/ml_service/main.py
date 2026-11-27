@@ -33,7 +33,7 @@ def ready():
         for name in AVAILABLE_MODELS:
             verify(name)
     except (ArtifactUnavailable, OSError, ValueError) as exc:
-        raise HTTPException(status_code=503, detail={"code": "ML_UNAVAILABLE", "message": str(exc)}) from exc
+        raise HTTPException(status_code=503, detail={"code": "ML_UNAVAILABLE"}) from exc
     return {"status": "ready", "instance_id": INSTANCE_ID}
 
 
@@ -66,6 +66,6 @@ def predict(request: MLPredictRequest):
         result = predict_with_artifact(request.case.model_dump(), request.model, load(request.model))
     except ArtifactUnavailable as exc:
         _event("artifact_unavailable", request)
-        raise HTTPException(status_code=503, detail={"code": "ML_UNAVAILABLE", "message": str(exc)}) from exc
+        raise HTTPException(status_code=503, detail={"code": "ML_UNAVAILABLE"}) from exc
     _event("prediction_complete", request)
     return MLPredictResponse(identity=request.identity, served_by=INSTANCE_ID, **result)

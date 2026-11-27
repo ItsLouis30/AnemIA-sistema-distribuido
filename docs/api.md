@@ -10,8 +10,10 @@ Base URL local: `http://localhost:8000` · Documentación interactiva: `/docs`.
 | POST | `/explain/shap` | Importancia global + local (SHAP). |
 | POST | `/explain/lime` | Explicación local (LIME). |
 | POST | `/agents/run` | Pipeline completo de 6 agentes (con persistencia). |
-| GET | `/agents/logs` | Historial de ejecución (PostgreSQL). |
-| GET | `/dashboard` | Métricas y resúmenes. |
+| GET | `/agents/logs` | Historial de ejecución (PostgreSQL); requiere `X-Admin-Token`. |
+| GET | `/dashboard` | Métricas y resúmenes; requiere `X-Admin-Token`. |
+
+Sin `ADMIN_TOKEN` configurado, ambos endpoints administrativos devuelven 403. El gateway devuelve 413 si el cuerpo supera 64 KiB y 429 al superar el límite básico por IP configurado en `RATE_LIMIT_PER_MINUTE`.
 
 ## Cuerpo de petición (predict / explain / agents)
 ```json

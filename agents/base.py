@@ -7,7 +7,6 @@ Cada agente mide su tiempo de ejecución y reporta un `AgentLog`.
 from __future__ import annotations
 
 import time
-import traceback
 from dataclasses import dataclass, field
 from typing import Any, Dict
 
@@ -39,8 +38,7 @@ class Agent:
             context.setdefault("results", {})[self.name] = output
             return AgentLog(self.name, "ok", round(elapsed, 2),
                             message=output.get("_message", "completado") if isinstance(output, dict) else "completado")
-        except Exception as exc:  # noqa: BLE001
+        except Exception:  # noqa: BLE001
             elapsed = (time.perf_counter() - start) * 1000
             return AgentLog(self.name, "error", round(elapsed, 2),
-                            message=str(exc),
-                            detail={"trace": traceback.format_exc(limit=3)})
+                            message="El agente no pudo completar su tarea")

@@ -1,0 +1,136 @@
+{
+  "case": "synthetic_juliaca",
+  "steps": {
+    "baseline": {
+      "status": 200,
+      "state": "COMPLETED",
+      "diagnosis_code": "Normal",
+      "ml_instance_id": "da5f3ae33520",
+      "degradation_code": null
+    },
+    "xai_down": {
+      "status": 200,
+      "state": "DEGRADED",
+      "diagnosis_code": "Normal",
+      "ml_instance_id": "a7e4e4ecac57",
+      "degradation_code": "XAI_DEGRADED"
+    },
+    "one_ml_down": [
+      {
+        "status": 200,
+        "state": null,
+        "diagnosis_code": "Normal",
+        "ml_instance_id": "a7e4e4ecac57",
+        "degradation_code": null
+      },
+      {
+        "status": 200,
+        "state": null,
+        "diagnosis_code": "Normal",
+        "ml_instance_id": "a7e4e4ecac57",
+        "degradation_code": null
+      },
+      {
+        "status": 200,
+        "state": null,
+        "diagnosis_code": "Normal",
+        "ml_instance_id": "a7e4e4ecac57",
+        "degradation_code": null
+      },
+      {
+        "status": 200,
+        "state": null,
+        "diagnosis_code": "Normal",
+        "ml_instance_id": "a7e4e4ecac57",
+        "degradation_code": null
+      },
+      {
+        "status": 200,
+        "state": null,
+        "diagnosis_code": "Normal",
+        "ml_instance_id": "a7e4e4ecac57",
+        "degradation_code": null
+      },
+      {
+        "status": 200,
+        "state": null,
+        "diagnosis_code": "Normal",
+        "ml_instance_id": "a7e4e4ecac57",
+        "degradation_code": null
+      },
+      {
+        "status": 200,
+        "state": null,
+        "diagnosis_code": "Normal",
+        "ml_instance_id": "a7e4e4ecac57",
+        "degradation_code": null
+      },
+      {
+        "status": 200,
+        "state": null,
+        "diagnosis_code": "Normal",
+        "ml_instance_id": "a7e4e4ecac57",
+        "degradation_code": null
+      }
+    ],
+    "recovered": [
+      {
+        "status": 200,
+        "state": null,
+        "diagnosis_code": "Normal",
+        "ml_instance_id": "da5f3ae33520",
+        "degradation_code": null
+      },
+      {
+        "status": 200,
+        "state": null,
+        "diagnosis_code": "Normal",
+        "ml_instance_id": "a7e4e4ecac57",
+        "degradation_code": null
+      },
+      {
+        "status": 200,
+        "state": null,
+        "diagnosis_code": "Normal",
+        "ml_instance_id": "da5f3ae33520",
+        "degradation_code": null
+      },
+      {
+        "status": 200,
+        "state": null,
+        "diagnosis_code": "Normal",
+        "ml_instance_id": "a7e4e4ecac57",
+        "degradation_code": null
+      },
+      {
+        "status": 200,
+        "state": null,
+        "diagnosis_code": "Normal",
+        "ml_instance_id": "da5f3ae33520",
+        "degradation_code": null
+      },
+      {
+        "status": 200,
+        "state": null,
+        "diagnosis_code": "Normal",
+        "ml_instance_id": "a7e4e4ecac57",
+        "degradation_code": null
+      },
+      {
+        "status": 200,
+        "state": null,
+        "diagnosis_code": "Normal",
+        "ml_instance_id": "da5f3ae33520",
+        "degradation_code": null
+      },
+      {
+        "status": 200,
+        "state": null,
+        "diagnosis_code": "Normal",
+        "ml_instance_id": "a7e4e4ecac57",
+        "degradation_code": null
+      }
+    ]
+  },
+  "passed": true
+}

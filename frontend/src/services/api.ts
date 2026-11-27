@@ -5,10 +5,8 @@
 import axios from 'axios'
 
 import type {
-  AgentLogsResponse,
   AgentRunReport,
   ClinicalCase,
-  DashboardData,
   ExplanationResult,
   ModelName,
   ModelStatusResponse,
@@ -58,18 +56,8 @@ export async function runAgents(
   return data
 }
 
-export async function getAgentLogs(): Promise<AgentLogsResponse> {
-  const { data } = await api.get('/agents/logs')
-  return data
-}
-
 export async function getModelStatus(): Promise<ModelStatusResponse> {
   const { data } = await api.get('/models/status')
-  return data
-}
-
-export async function getDashboardData(): Promise<DashboardData> {
-  const { data } = await api.get('/dashboard')
   return data
 }
 

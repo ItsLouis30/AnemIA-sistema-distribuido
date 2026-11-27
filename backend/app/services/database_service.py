@@ -102,8 +102,8 @@ def persist_run(run_id: str, report: Dict[str, Any]) -> bool:
                     message=log.get("message", ""),
                 ))
         return True
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("No se pudo persistir el run %s: %s", run_id, exc)
+    except Exception:  # noqa: BLE001
+        logger.warning("No se pudo persistir el run %s", run_id)
         return False
 
 

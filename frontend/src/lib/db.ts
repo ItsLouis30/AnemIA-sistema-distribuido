@@ -13,6 +13,7 @@ import type { Conversation } from '../types'
 const DB_NAME = 'anemia-conversations'
 const DB_VERSION = 1
 const STORE = 'conversations'
+const RETENTION_MS = 7 * 24 * 60 * 60 * 1000
 
 let dbPromise: Promise<IDBDatabase | null> | null = null
 
@@ -63,7 +64,12 @@ export async function getAllConversations(): Promise<Conversation[]> {
   if (!db) return []
   try {
     const all = await promisifyRequest(tx(db, 'readonly').getAll())
-    return (all as Conversation[]).sort((a, b) => b.updatedAt - a.updatedAt)
+    const cutoff = Date.now() - RETENTION_MS
+    const rows = all as Conversation[]
+    await Promise.all(rows.filter((row) => row.updatedAt < cutoff)
+      .map((row) => promisifyRequest(tx(db, 'readwrite').delete(row.id))))
+    return rows.filter((row) => row.updatedAt >= cutoff)
+      .sort((a, b) => b.updatedAt - a.updatedAt)
   } catch {
     return []
   }
@@ -75,7 +81,12 @@ export async function getConversation(id: string): Promise<Conversation | null> 
   if (!db) return null
   try {
     const result = await promisifyRequest(tx(db, 'readonly').get(id))
-    return (result as Conversation) ?? null
+    const conversation = (result as Conversation) ?? null
+    if (conversation && conversation.updatedAt < Date.now() - RETENTION_MS) {
+      await promisifyRequest(tx(db, 'readwrite').delete(id))
+      return null
+    }
+    return conversation
   } catch {
     return null
   }

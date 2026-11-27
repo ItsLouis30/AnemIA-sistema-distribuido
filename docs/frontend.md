@@ -43,8 +43,8 @@ frontend/
 |---|---|---|
 | `Home.tsx` | `/` | Redirige a `/chat` |
 | `Chat.tsx` | `/chat` | Interfaz conversacional principal (página de entrada) |
-| `Dashboard.tsx` | `/dashboard` | Métricas del sistema, distribución de diagnósticos, estado de modelos |
-| `History.tsx` | `/history` | Logs paginados de ejecuciones del pipeline de agentes |
+| `Dashboard.tsx` | `/dashboard` | Métricas de modelos, distribución de diagnósticos del historial local y estado de la BD |
+| `History.tsx` | `/history` | Consultas guardadas en IndexedDB, con borrado y retención de siete días |
 | `Prediction.tsx` | `/prediction` | Formulario de predicción standalone (fuera del chat) |
 | `Explainability.tsx` | `/explainability` | Visualizador de explicaciones SHAP y LIME |
 | `Agents.tsx` | `/agents` | Visualización del flujo de los 6 agentes con métricas |
@@ -136,11 +136,9 @@ frontend/
 |---|---|---|
 | `/predict` | POST | Predicción directa ML |
 | `/agents/run` | POST | Pipeline completo de 6 agentes |
-| `/agents/logs` | GET | Logs de ejecuciones previas |
 | `/explain/shap` | POST | Explicación SHAP |
 | `/explain/lime` | POST | Explicación LIME |
 | `/models/status` | GET | Estado de los modelos cargados |
-| `/dashboard` | GET | Métricas del dashboard |
 | `/health` | GET | Health check del backend |
 
 ---

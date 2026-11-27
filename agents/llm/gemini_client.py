@@ -38,7 +38,8 @@ def _models_from_env() -> List[str]:
 
 def is_configured() -> bool:
     """True si hay una API key disponible para invocar Gemini."""
-    return bool(os.environ.get("GEMINI_API_KEY", "").strip())
+    return (bool(os.environ.get("GEMINI_API_KEY", "").strip()) and
+            os.environ.get("GEMINI_ALLOW_EXTERNAL_CLINICAL", "false").lower() == "true")
 
 
 def generate_text(
@@ -56,7 +57,7 @@ def generate_text(
     modelos fallan.
     """
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
+    if not is_configured():
         return None, None
 
     models = models or _models_from_env()

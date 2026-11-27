@@ -29,11 +29,12 @@ report = Orchestrator().run(case, model="random_forest")
 El backend lo expone vía `POST /agents/run` y persiste el resultado.
 
 ## Agente Terapéutico con IA (Gemini)
-El agente 5 analiza el diagnóstico estimado, la Hbc, los datos del paciente y
-el factor XAI más influyente, y pide a **Google Gemini** recomendaciones cortas
-(≤ 400 tokens). Usa una **cadena de modelos con degradación** definida en
+El agente 5 usa reglas locales MINSA-CRED por defecto. Con `GEMINI_API_KEY` y
+`GEMINI_ALLOW_EXTERNAL_CLINICAL=true`, envía a Google Gemini un resumen sin
+edad, Hb ni altitud exactas y pide recomendaciones cortas (≤ 400 tokens).
+Usa una **cadena de modelos con degradación** definida en
 `GEMINI_MODELS` (`agents/llm/gemini_client.py`, cliente REST con `httpx`): si un
-modelo falla, prueba el siguiente. Si no hay `GEMINI_API_KEY` o todos fallan,
+modelo falla, prueba el siguiente. Si falta cualquiera de las dos opciones o todos fallan,
 cae a las pautas MINSA-CRED por reglas, de modo que el pipeline nunca se rompe.
 La salida incluye un campo `engine` (`gemini:<modelo>` | `fallback`) para
 trazabilidad. Configuración en `.env` (ver `.env.example`).

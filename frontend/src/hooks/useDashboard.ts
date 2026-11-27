@@ -1,7 +1,7 @@
 // Hook useDashboard — métricas del dashboard y estado de modelos.
 import { useCallback, useEffect, useState } from 'react'
 
-import { getDashboardData, getModelStatus } from '../services/api'
+import { getHealth, getModelStatus } from '../services/api'
 import type { DashboardData, ModelStatus } from '../types'
 
 export function useDashboard() {
@@ -12,8 +12,8 @@ export function useDashboard() {
   const refresh = useCallback(async () => {
     setLoading(true)
     try {
-      const [d, m] = await Promise.all([getDashboardData(), getModelStatus()])
-      setData(d)
+      const [d, m] = await Promise.all([getHealth(), getModelStatus()])
+      setData({ database: d.database, total_predictions: 0, by_diagnosis: {}, by_model: {}, recent_logs: [] })
       setModels(m.models)
     } catch {
       setData(null)

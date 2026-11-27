@@ -29,3 +29,5 @@ docker compose down
 Health checks: PostgreSQL usa `pg_isready`; cada réplica ML y XAI verifican los checksums de ambos modelos; Nginx comprueba `/health` a través de ML; el gateway exige balanceador ML y BD accesibles, mientras XAI es no crítico; el frontend comprueba Nginx en `127.0.0.1:3000`. `depends_on` ordena el arranque DB/ML → balanceador → gateway sano → frontend, sin bloquear el gateway por XAI.
 
 Para comparar capacidad o demostrar la caída de una réplica, usar `docker compose up -d --scale ml-service=1` y luego `docker compose up -d --scale ml-service=2`. El gateway no necesita reiniciarse. Resultados, script y límites de la medición en [Fase 6](ANEMIA_V2_FASE6.md); evidencia de arranque y persistencia en [Fase 5](ANEMIA_V2_FASE5.md).
+
+La [demo de Fase 7](ANEMIA_V2_FASE7.md) prueba caída y recuperación de XAI y ML con datos sintéticos. `/agents/logs` y `/dashboard` exigen `X-Admin-Token` con `ADMIN_TOKEN` configurado en `.env`; vacío, ambos quedan cerrados. Mantener `GEMINI_ALLOW_EXTERNAL_CLINICAL=false` para la demostración.

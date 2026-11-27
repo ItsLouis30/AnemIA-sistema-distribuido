@@ -84,29 +84,16 @@ _SYSTEM_INSTRUCTION = (
 )
 
 
-def _flag(case: Dict[str, Any], key: str) -> str:
-    return "sí" if case.get(key) in (1, "1", True) else "no"
-
-
 def _build_prompt(prediction: Dict[str, Any], case: Dict[str, Any],
                   expl: Dict[str, Any]) -> str:
     dx = prediction.get("diagnosis_label", "Normal")
     prob = prediction.get("probability")
-    hbc = prediction.get("hbc") or case.get("Hbc")
-    edad = case.get("EdadMeses")
-    sexo = "niña" if str(case.get("Sexo")) == "F" else "niño"
-    alt = case.get("AlturaREN")
-    hb = case.get("Hemoglobina")
     top = expl.get("top_factor") if isinstance(expl, dict) else None
 
     lineas = [
-        f"Caso: {sexo} de {edad} meses en Puno (altitud {alt} m.s.n.m.).",
-        f"Hemoglobina observada: {hb} g/dL; corregida por altitud (Hbc): {hbc} g/dL.",
+        "Caso pediátrico de anemia en zona altoandina de Puno.",
         f"Diagnóstico estimado por el modelo: {dx}"
         + (f" (confianza {prob}%)." if prob is not None else "."),
-        f"Cobertura — controles CRED: {_flag(case, 'Cred')}; "
-        f"suplementación de hierro: {_flag(case, 'Suplementacion')}; "
-        f"seguro SIS: {_flag(case, 'SIS')}; programa Juntos: {_flag(case, 'Juntos')}.",
     ]
     if top:
         lineas.append(f"Factor más influyente (XAI): {top}.")

@@ -22,7 +22,7 @@ def predict(req: PredictRequest):
         raise HTTPException(status_code=exc.status_code, detail={"code": exc.code,
                                                                  "message": str(exc)}) from exc
     except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=500, detail=f"Error de inferencia: {exc}")
+        raise HTTPException(status_code=500, detail={"code": "INTERNAL_ERROR"}) from exc
     return PredictionResponse(
         model=result["model"],
         diagnosis_code=result["diagnosis_code"],

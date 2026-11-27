@@ -42,7 +42,7 @@ def test_health_endpoints_are_separate():
     assert ready.json()["status"] in ("ready", "not_ready")
 
 
-def test_original_agent_error_survives_monitoring(monkeypatch):
+def test_agent_error_is_sanitized_and_survives_monitoring(monkeypatch):
     orchestrator = Orchestrator()
     def fail(_context):
         raise ValueError("fallo original")
@@ -50,7 +50,7 @@ def test_original_agent_error_survives_monitoring(monkeypatch):
     identity = new_identity("random_forest")
     result = orchestrator.run(EXAMPLE_CASE, identity=identity)
     assert result["ok"] is False
-    assert result["error"] == "fallo original"
+    assert result["error"] == "El agente no pudo completar su tarea"
     assert result["run_id"] == identity["run_id"]
     assert result["agent_logs"][-1]["agent"] == "monitoring_agent"
 

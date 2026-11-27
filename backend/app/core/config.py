@@ -48,6 +48,9 @@ class Settings(BaseSettings):
 
     # CORS (cadena separada por comas en el .env)
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
+    admin_token: str = ""
+    max_request_bytes: int = 65536
+    rate_limit_per_minute: int = 120
 
     # Modelo por defecto
     default_model: str = "random_forest"

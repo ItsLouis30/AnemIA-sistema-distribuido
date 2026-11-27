@@ -963,18 +963,22 @@ La ejecución de 80 solicitudes dio 41/39 entre réplicas calientes y 80/80 resp
 
 ### Fase 7 — Seguridad, operación y evidencia final
 
+**Estado actual:** implementación y materiales completados el 2026-11-27; falta el ensayo oral con el presentador elegido por el grupo. Ver `docs/ANEMIA_V2_FASE7.md`.
+
 Tareas:
 
-- [ ] proteger `/agents/logs` y `/dashboard` o retirarlos de la exposición pública;
-- [ ] aplicar CORS cerrado, límites de request y rate limiting básico;
-- [ ] sanitizar errores y evitar datos clínicos completos en logs/Gemini;
-- [ ] añadir limpieza/retención del historial de demo;
-- [ ] generar un script de demostración repetible y capturar evidencia;
-- [ ] corregir informe, referencias, estadísticas y metadata editorial;
-- [ ] producir una presentación final de 5–10 diapositivas con resultados medidos;
+- [x] proteger `/agents/logs` y `/dashboard` o retirarlos de la exposición pública;
+- [x] aplicar CORS cerrado, límites de request y rate limiting básico;
+- [x] sanitizar errores y evitar datos clínicos completos en logs/Gemini;
+- [x] añadir limpieza/retención del historial de demo;
+- [x] generar un script de demostración repetible y capturar evidencia;
+- [x] corregir informe, referencias, estadísticas y metadata editorial;
+- [x] producir una presentación final de 5–10 diapositivas con resultados medidos;
 - [ ] ensayar una exposición de 15 minutos con un único presentador.
 
 **Criterio de salida:** la demostración puede repetirse desde cero, muestra fallos y recuperación, y la documentación describe únicamente lo implementado.
+
+El script de demo produjo `passed: true`: flujo normal, XAI `DEGRADED`, 8/8 predicciones con una réplica ML y 8/8 repartidas 4/4 tras recuperación. El ensayo humano se deja visible como tarea del equipo antes de presentar.
 
 ### Fase 8 — Opcionales posteriores, no bloqueantes
 
@@ -1057,7 +1061,7 @@ Este es el orden de trabajo inmediato. No iniciar la extracción distribuida ant
 | 10 | `feat(resilience): add ml replicas and failure evidence` | balanceo, `instance_id`, pruebas de caída/recuperación y percentiles | commit 9 |
 | 11 | `docs(final): align report and presentation with evidence` | informe corregido, matriz implementado/propuesto/futuro y 5–10 diapositivas | evidencia de commits 1–10 |
 
-**Siguiente sesión:** iniciar la Fase 7. Proteger o retirar endpoints de historial/dashboard, limitar peticiones, revisar datos clínicos en logs y Gemini, capturar una demostración repetible y alinear informe y presentación con la evidencia medida.
+**Siguiente acción:** el grupo elige a una persona y ensaya la exposición de 15 minutos con las ocho diapositivas y el guion de `docs/ANEMIA_V2_EXPOSICION_FINAL.md`. No iniciar los opcionales de Fase 8 sin necesidad concreta.
 
 ---
 

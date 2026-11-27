@@ -37,7 +37,7 @@ const toneChip: Record<PersistenceTone, string> = {
 
 /**
  * Calcula el estado real de persistencia combinando dos señales: la BD del
- * backend (`database`, de GET /dashboard) y el historial local del navegador
+ * backend (`database`, de GET /health) y el historial local del navegador
  * (`totalCases`, mismo origen que la barra lateral). Nunca devuelve un texto
  * fijo: refleja dónde viven de verdad los datos del usuario. La etiqueta del
  * chip es corta (cabe en la tarjeta a media columna en móvil) y el detalle
@@ -189,23 +189,6 @@ export default function Dashboard() {
         )}
       </div>
 
-      <AnimatedCard delay={0.2}>
-        <p className="mb-2 text-sm font-semibold text-slate-700">Logs recientes</p>
-        {data?.recent_logs?.length ? (
-          <div className="space-y-1">
-            {data.recent_logs.map((log, i) => (
-              <div key={i} className="flex items-center justify-between text-xs">
-                <span className="text-slate-600">{log.agent}</span>
-                <span className={log.status === 'ok' ? 'text-emerald-600' : 'text-red-500'}>
-                  {log.status} · {log.elapsed_ms} ms
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-xs text-slate-400">Aún no hay registros de ejecución.</p>
-        )}
-      </AnimatedCard>
     </motion.div>
   )
 }
