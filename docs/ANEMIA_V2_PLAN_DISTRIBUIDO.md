@@ -756,11 +756,11 @@ Prometheus/Grafana es una mejora excelente, pero para el MVP también puede demo
 
 ### 10.3 Trazas
 
-OpenTelemetry es la opción recomendada. Una traza debe mostrar:
+La correlación actual se apoya en `run_id`, `trace_id`, versiones y duraciones registradas por los servicios. El visor de trazas local se descartó por su consumo de recursos en el equipo de desarrollo. El recorrido que se desea poder reconstruir es:
 
 `frontend/gateway → validación → ml-service → xai-service → persistencia → respuesta`.
 
-Si no se implementa un collector en la primera fase, al menos propagar `run_id` y `trace_id` y registrar spans/duraciones consistentes.
+No se requiere un collector para ejecutar o demostrar la v2.
 
 ---
 
@@ -982,12 +982,13 @@ El script de demo produjo `passed: true`: flujo normal, XAI `DEGRADED`, 8/8 pred
 
 ### Fase 8 — Opcionales posteriores, no bloqueantes
 
-- OpenTelemetry con collector y visualizador de trazas;
+- [x] CI para contratos y pruebas de backend, comprobación de Compose y build del frontend; véase `docs/ANEMIA_V2_CI.md`;
+- OpenTelemetry con collector y visualizador de trazas: descartado para esta versión por consumo de recursos local;
 - RabbitMQ/Redis Streams para XAI asíncrono si las mediciones justifican una cola;
 - model registry/almacenamiento externo de artefactos;
 - despliegue cloud;
 - Kubernetes cuando exista una necesidad real de orquestación;
-- CI/CD con escaneo, contratos y rollback automático;
+- despliegue y rollback automáticos, cuando exista un entorno publicado;
 - canary o blue/green de una nueva versión del modelo;
 - WebSockets únicamente si se implementan trabajos asíncronos con progreso en tiempo real.
 
@@ -1035,7 +1036,8 @@ El script de demo produjo `passed: true`: flujo normal, XAI `DEGRADED`, 8/8 pred
 
 ### P2 — evolución
 
-- [ ] OpenTelemetry con collector.
+- [x] CI para contratos, pruebas y build.
+- OpenTelemetry con collector: descartado para esta versión por consumo de recursos local.
 - [ ] Broker para procesos asíncronos.
 - [ ] Model registry.
 - [ ] Despliegue orquestado en nube/Kubernetes.

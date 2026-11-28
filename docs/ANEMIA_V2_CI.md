@@ -1,0 +1,29 @@
+# CI de AnemIA v2
+
+El flujo `.github/workflows/ci.yml` se ejecuta en cada `push`, `pull_request` y de forma manual. Tiene dos trabajos independientes:
+
+1. **Backend y contratos:** instala `requirements-ci.txt`, comprueba las rutas públicas e internas, los contratos versionados y las pruebas clínicas, de XAI, de la fase 5 y una selección de la fase 7. Valida además la configuración de Docker Compose.
+2. **Frontend:** ejecuta `npm ci`, la comprobación de tipos y el build de producción.
+
+Las pruebas elegidas no necesitan los archivos `.joblib` privados ni arrancar los contenedores. El flujo no despliega ni modifica un entorno publicado.
+
+Para reproducir las comprobaciones del backend localmente desde la raíz del repositorio:
+
+```bash
+python -m pip install -r requirements-ci.txt
+python -m pytest -q backend/tests/test_ci_contracts.py backend/tests/test_clinical.py backend/tests/test_shap_selection.py backend/tests/test_phase5.py backend/tests/test_phase7.py::test_rate_limit_window backend/tests/test_phase7.py::test_gemini_requires_explicit_opt_in backend/tests/test_phase7.py::test_recommendation_prompt_omits_full_case backend/tests/test_phase7.py::test_agent_error_does_not_echo_clinical_values backend/tests/test_phase7.py::test_chat_does_not_send_complete_report
+docker compose config --quiet
+```
+
+Para el frontend:
+
+```bash
+cd frontend
+npm ci
+npm run type-check
+npm run build
+```
+
+OpenTelemetry, Collector y Jaeger se retiraron de esta versión por el consumo de recursos en el equipo de desarrollo. La correlación existente con `run_id` y `trace_id` se conserva.
+
+Tres pruebas HTTP preexistentes de `test_phase7.py` se excluyen por ahora: en Windows, sus llamadas a `TestClient` quedan esperando dentro del middleware de solicitudes. La CI cubre las rutas mediante el esquema OpenAPI y los controles de seguridad que no necesitan una petición HTTP.
