@@ -1,6 +1,6 @@
 # AnemIA v2: informe técnico para Sistemas Distribuidos
 
-**Grupo 07 · Versión académica, 27 de noviembre de 2026.** Este informe sustituye, para la exposición del curso, las afirmaciones técnicas y cifras desactualizadas del PDF de IA. No es un artículo publicado. No se atribuye volumen, número, DOI, aceptación editorial ni evaluación clínica externa. La nómina del grupo debe verificarse con la matrícula del curso antes de entregar una portada nominal.
+**Grupo 06 · Versión académica, 28 de noviembre de 2026.** Este informe sustituye, para la exposición del curso, las afirmaciones técnicas y cifras desactualizadas del PDF de IA. No es un artículo publicado. No se atribuye volumen, número, DOI, aceptación editorial ni evaluación clínica externa. La nómina del grupo debe verificarse con la matrícula del curso antes de entregar una portada nominal.
 
 ## Resumen
 
