@@ -35,3 +35,7 @@ npm run build
 OpenTelemetry, Collector y Jaeger se retiraron de esta versión por el consumo de recursos en el equipo de desarrollo. La correlación existente con `run_id` y `trace_id` se conserva.
 
 Las tres pruebas HTTP preexistentes de `test_phase7.py` permanecen en el repositorio y se incluyen en la CI de Linux. En Windows, sus llamadas a `TestClient` pueden quedarse esperando dentro del middleware de solicitudes.
+
+## Verificación de la suite completa
+
+El 27 de noviembre de 2026 se ejecutó `python -m pytest -q` en un contenedor Linux temporal (Python 3.11), con los artefactos `.joblib` locales montados desde el repositorio. Resultado: **79 passed, 3 warnings**, en 31,48 segundos; los avisos son de deprecación de SHAP. El contenedor tuvo límites de 2 CPU, 3 GB de memoria y 5 minutos para Pytest. Esta ejecución completa es local; la CI de GitHub ejecuta las 41 pruebas seleccionadas que no dependen de los artefactos privados.
