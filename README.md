@@ -8,6 +8,8 @@
 
 Sistema de apoyo a la decisión clínica que combina **Machine Learning** e **IA explicable (XAI)** para estimar la severidad de anemia infantil en la región de **Puno, Perú**, aplicando la corrección de hemoglobina por altitud (OMS 2024 / NTS 213-MINSA, RM 251-2024 y modificatoria RM 429-2024). El prototipo admite edades de 6 a menos de 60 meses.
 
+La **v2 distribuida está implementada**: un gateway coordina seis agentes, mientras la inferencia ML, la explicación XAI y PostgreSQL funcionan en servicios separados. Docker Compose ejecuta dos réplicas ML detrás de un balanceador interno. El informe y las diapositivas del curso anterior documentan la v1; la arquitectura y la evidencia vigentes se describen aquí y en el [plan maestro de v2](docs/ANEMIA_V2_PLAN_DISTRIBUIDO.md).
+
 La comparación reproducible de la regla normativa, Random Forest y XGBoost sobre el mismo test temporal está en [`docs/ANEMIA_V2_FASE1_AVANCE.md`](docs/ANEMIA_V2_FASE1_AVANCE.md). Se regenera con `python -m ml.evaluate_phase1`; las etiquetas del dataset derivan de edad y hemoglobina corregida, por lo que las métricas del ML no demuestran ventaja clínica sobre la regla.
 
 ![React](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)
@@ -35,19 +37,31 @@ En la sierra peruana, la altitud eleva la concentración de hemoglobina y distor
 - **Recomendaciones referenciales** — Reglas locales MINSA-CRED por defecto; Gemini es opcional y requiere activación explícita para datos clínicos.
 - **Interfaz conversacional** — SPA tipo chat (React) con formulario clínico, panel de resultados, dashboard de métricas, reporte en PDF e historial local.
 - **Arquitectura multiagente auditable** — Cada paso del pipeline registra su estado y tiempos.
+- **Servicios distribuidos** — Contratos REST versionados entre gateway, ML y XAI; identidad de ejecución, reintento acotado y degradación explícita cuando XAI falla.
 
 ## Arquitectura
 
-La v2 separa inferencia y explicaciones en procesos FastAPI propios y balancea dos réplicas de inferencia:
+### De la v1 a la v2 distribuida
+
+| Aspecto | V1 del curso de IA | V2 actual |
+|---|---|---|
+| Ejecución | Los agentes, la inferencia y XAI compartían el proceso de aplicación. | El gateway conserva la orquestación; ML y XAI son APIs FastAPI independientes. |
+| Comunicación | Llamadas internas de Python. | REST/JSON con contratos internos `v1` y validación de identidad y versión del modelo. |
+| Disponibilidad | Una instancia de inferencia. | Dos réplicas ML detrás de Nginx; XAI puede fallar sin perder la predicción. |
+| Despliegue | Aplicación local del proyecto anterior. | Seis servicios lógicos en Compose, redes `edge`/`core`, PostgreSQL persistente y sondas de salud. |
+
+Topología implementada en [`docker-compose.yml`](docker-compose.yml):
 
 ```
-Frontend :3000 ──REST──▶ Gateway FastAPI :8000
-                              ├──REST──▶ ml-balancer :8080 ──▶ ml-service × 2 :8001 (RF / XGBoost)
-                              ├──REST──▶ xai-service :8002 (SHAP / LIME)
-                              └──SQL───▶ PostgreSQL :5432
+Navegador ──▶ Frontend :3000 ──REST──▶ Gateway FastAPI :8000
+                                          ├──REST──▶ ml-balancer :8080 ──▶ ml-service × 2 :8001
+                                          ├──REST──▶ xai-service :8002
+                                          └──SQL───▶ PostgreSQL :5432
 ```
 
-El avance distribuido y sus límites están en el [plan maestro](docs/ANEMIA_V2_PLAN_DISTRIBUIDO.md) y el [cierre de Fase 6](docs/ANEMIA_V2_FASE6.md).
+El gateway publica la API para el frontend y ejecuta los agentes. ML realiza predicciones con Random Forest o XGBoost; XAI calcula SHAP y LIME; PostgreSQL almacena ejecuciones. El balanceador y los servicios internos no publican puertos en el host. Los contratos transportan `run_id`, `trace_id`, versiones e `instance_id`, y los eventos JSON permiten correlacionar una solicitud entre servicios.
+
+El gateway reintenta una vez la llamada ML. Si ML no está disponible, informa `FAILED`; si XAI falla, conserva la predicción y marca `DEGRADED`. La [Fase 6](docs/ANEMIA_V2_FASE6.md) documenta mediciones con una y dos réplicas, además de la caída y recuperación observadas. El [plan maestro](docs/ANEMIA_V2_PLAN_DISTRIBUIDO.md) distingue lo implementado de los opcionales.
 
 ## Sistema multiagente
 
@@ -69,13 +83,12 @@ Detalle en [`docs/agents.md`](docs/agents.md).
 ### Requisitos
 
 - [Python 3.11–3.13](https://www.python.org/) (fijado a 3.12) gestionado con [`uv`](https://github.com/astral-sh/uv) + [Node.js 20+](https://nodejs.org/) para el desarrollo local.
-- Opcional: [Docker](https://www.docker.com/) y Docker Compose (camino alternativo, ver más abajo).
+- [Docker](https://www.docker.com/) y Docker Compose para ejecutar la topología distribuida; en desarrollo también pueden iniciarse los procesos por separado.
 - Opcional: una **API key de [Google AI Studio](https://aistudio.google.com/app/apikey)** y `GEMINI_ALLOW_EXTERNAL_CLINICAL=true` para Gemini. La configuración por defecto usa reglas locales.
 
 ### Configuración (`.env`)
 
-El proyecto usa un **único `.env` en la raíz**, leído por el backend (pydantic-settings),
-por el agente de recomendaciones (python-dotenv) y por Webpack. Copia la plantilla:
+El proyecto usa un **único `.env` en la raíz** para el backend, el agente de recomendaciones y las variables de Compose. El frontend recibe la URL pública de la API durante su build. Copia la plantilla:
 
 ```bash
 cp .env.example .env
@@ -167,9 +180,12 @@ npm start                                # http://localhost:3000
 
 ### Opción B — Docker Compose
 
+Antes de construir, prepara los `.joblib` y el manifiesto como se indica en la opción local. Los artefactos evaluados no están en Git; una copia nueva del repositorio requiere obtenerlos o entrenar y evaluar una versión propia.
+
 ```bash
 cp .env.example .env
-docker compose up --build
+docker compose up -d --build
+docker compose ps
 ```
 
 | Servicio | URL |
@@ -204,6 +220,15 @@ Documentación interactiva en `/docs`; ejemplos en [`docs/api.md`](docs/api.md).
 
 La exposición final, el informe corregido y la evidencia de seguridad están en el [cierre de Fase 7](docs/ANEMIA_V2_FASE7.md). El historial de la interfaz se guarda en este navegador durante siete días y puede vaciarse desde la página de historial.
 
+## Operación y verificación
+
+- **Salud y fallos:** los servicios exponen liveness/readiness; ML rechaza artefactos ausentes o incompatibles. El script [`scripts/demo_phase7.py`](scripts/demo_phase7.py) reproduce el flujo normal, la caída de XAI, la continuidad con una réplica ML y la recuperación. La evidencia está en [Fase 7](docs/ANEMIA_V2_FASE7.md).
+- **Seguridad de la demo:** `/agents/logs` y `/dashboard` requieren `X-Admin-Token`; hay CORS explícito, límite de tamaño de solicitud y un límite básico por IP en el gateway. Gemini está desactivado para datos clínicos salvo opt-in explícito. Estos controles no sustituyen autenticación de usuarios, HTTPS ni una política institucional de datos.
+- **Pruebas:** la suite completa pasó **79/79** en Linux con los modelos locales (`python -m pytest -q`). La [CI de GitHub Actions](.github/workflows/ci.yml) ejecuta 41 pruebas de backend sin los `.joblib` privados, valida Compose y comprueba tipos y build del frontend en cada push y pull request. Comandos, alcance y resultado están en [ANEMIA_V2_CI.md](docs/ANEMIA_V2_CI.md).
+- **Observabilidad:** se conservan IDs de ejecución, versiones, estados, duraciones y logs estructurados. OpenTelemetry, Collector y Jaeger no forman parte de esta versión por su consumo de recursos local.
+
+El despliegue público, el rollback automático, un broker asíncrono y la orquestación en Kubernetes siguen como posibles evoluciones; no son requisitos para ejecutar la v2 actual.
+
 ## Dataset
 
 El entrenamiento combina **dos datasets** de RENIPRESS-Puno con el mismo esquema: `data/dataset2025.csv` (2025, curado a mano, ≈ 44 000 filas) y `data/dataset2024.csv` (2024, limpiado por ETL, ≈ 41 000 filas). Al unirlos se eliminan **3 137 duplicados exactos**, quedando **≈ 81 950 registros** para el split. El objetivo es la **clasificación multiclase** de la severidad de anemia (`Dx_anemia`), muy desbalanceada (Normal ≈ 86 % · Severa ≈ 0.13 %).
@@ -226,10 +251,12 @@ agents/           6 agentes + orquestador · agents/llm/ (cliente Gemini)
 ml/               ETL, preprocesamiento, entrenamiento RF/XGB (SMOTE), evaluación e inferencia
 explainability/   SHAP y LIME
 services/         APIs independientes de ML y XAI, y manifiesto de artefactos
+infra/nginx/      Balanceo interno de las dos réplicas ML
 database/         schema.sql, seed.sql, migraciones (Alembic)
 data/             dataset2025.csv + dataset2024.csv (entrenamiento) · raw/ (crudo) · sample/
 notebooks/        EDA, entrenamiento, XAI y demo del pipeline
 docs/             documentación técnica
+.github/workflows/ CI de backend, contratos, Compose y frontend
 docker-compose.yml · Dockerfile.* · pyproject.toml · requirements.txt · .env(.example)
 ```
 
@@ -243,7 +270,7 @@ docker-compose.yml · Dockerfile.* · pyproject.toml · requirements.txt · .env
 
 **IA generativa** — Google Gemini (API REST) para el agente de recomendaciones
 
-**Tooling** — `uv` · Docker Compose
+**Tooling** — `uv` · Docker Compose · GitHub Actions
 
 ## Notebooks
 
@@ -256,6 +283,8 @@ Exploración y experimentación reproducible en [`notebooks/`](notebooks/):
 5. `05_demo_pipeline.ipynb` — demostración del pipeline completo
 
 ## Documentación
+
+[Plan maestro v2](docs/ANEMIA_V2_PLAN_DISTRIBUIDO.md) · [Evaluación clínica y ML](docs/ANEMIA_V2_FASE1_AVANCE.md) · [Balanceo y fallos](docs/ANEMIA_V2_FASE6.md) · [Seguridad y demo](docs/ANEMIA_V2_FASE7.md) · [CI y pruebas](docs/ANEMIA_V2_CI.md) · [Informe final](docs/ANEMIA_V2_INFORME_FINAL.pdf) · [Guion de exposición](docs/ANEMIA_V2_EXPOSICION_FINAL.md)
 
 [Arquitectura](docs/architecture.md) · [Setup](docs/setup.md) · [Base de datos](docs/database.md) · [Docker](docs/docker.md) · [Frontend](docs/frontend.md) · [Agentes](docs/agents.md) · [Modelos](docs/models.md) · [API](docs/api.md)
 
