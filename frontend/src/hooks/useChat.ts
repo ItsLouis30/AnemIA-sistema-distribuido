@@ -335,9 +335,18 @@ export function useChat() {
 
   /** Reinicia el estado y abre una conversación nueva (sin confirmación). */
   const startNewConversation = useCallback(() => {
+    // Cancela el snapshot de la conversación anterior. Esto es especialmente
+    // importante al borrarla: un debounce pendiente podría volver a insertarla
+    // en IndexedDB después de que el sidebar ya la eliminó.
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current)
+      saveTimerRef.current = null
+    }
     const id = generateConversationId()
     createdAtRef.current = Date.now()
-    skipNextSaveRef.current = false
+    // La pantalla inicial vacía no debe aparecer en «Consultas recientes» como
+    // «Caso Sin distrito». Se guardará al primer cambio real del usuario.
+    skipNextSaveRef.current = true
     setConversationId(id)
     saveLocal(STORAGE_KEYS.activeConversationId, id)
     setMessages([WELCOME_MESSAGE, DATA_REQUEST_MESSAGE])
@@ -360,6 +369,10 @@ export function useChat() {
   const loadConversation = useCallback(async (id: string) => {
     const conv = await getConversation(id)
     if (!conv) return
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current)
+      saveTimerRef.current = null
+    }
     skipNextSaveRef.current = true
     setConversationId(id)
     saveLocal(STORAGE_KEYS.activeConversationId, id)

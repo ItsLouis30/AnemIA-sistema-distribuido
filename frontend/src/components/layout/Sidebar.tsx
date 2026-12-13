@@ -118,8 +118,10 @@ export default function Sidebar({
   const confirmDelete = async () => {
     const id = pendingDelete
     if (!id) return
-    await remove(id)
+    // Al borrar la activa, primero desmonta su estado y cancela su guardado
+    // diferido; de lo contrario ese debounce puede recrearla tras el delete.
     if (id === activeConversationId) discardActiveConversation()
+    await remove(id)
     setPendingDelete(null)
   }
 
