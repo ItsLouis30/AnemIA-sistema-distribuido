@@ -3,9 +3,10 @@ import { useCallback, useEffect, useState } from 'react'
 import {
   deleteConversation as dbDelete,
   getAllConversations,
+  getConversation,
   putConversation,
 } from '../lib/db'
-import { toSummary } from '../lib/conversation'
+import { generateConversationId, toSummary } from '../lib/conversation'
 import type { Conversation, ConversationSummary } from '../types'
 
 /**
@@ -56,7 +57,31 @@ export function useConversations() {
     [refresh],
   )
 
-  return { summaries, loading, refresh, save, remove, rename }
+  /** Crea una copia independiente de una conversación y devuelve su nuevo id. */
+  const duplicate = useCallback(
+    async (id: string): Promise<string | null> => {
+      const conversation = await getConversation(id)
+      if (!conversation) return null
+
+      const now = Date.now()
+      const copy: Conversation = {
+        ...conversation,
+        id: generateConversationId(),
+        title: `${conversation.title} (copia)`,
+        createdAt: now,
+        updatedAt: now,
+        messages: conversation.messages.map((message) => ({ ...message })),
+        formData: { ...conversation.formData },
+        agents: conversation.agents.map((agent) => ({ ...agent })),
+      }
+      await putConversation(copy)
+      await refresh()
+      return copy.id
+    },
+    [refresh],
+  )
+
+  return { summaries, loading, refresh, save, remove, rename, duplicate }
 }
 
 /** Filtro de búsqueda por título o diagnóstico (case-insensitive). */

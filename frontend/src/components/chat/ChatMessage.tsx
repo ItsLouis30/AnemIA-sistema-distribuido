@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { Cpu, User } from 'lucide-react'
+import { Check, Copy, User } from 'lucide-react'
+import { useState } from 'react'
 
 import { useTypewriter } from '../../hooks/useTypewriter'
 import type { MessageRole } from '../../types'
@@ -32,6 +33,7 @@ export default function ChatMessage({
 }: Props) {
 
   const reduce = useReducedMotion()
+  const [copied, setCopied] = useState(false)
 
   const isUser = role === 'user'
   const isAssistant = role === 'assistant'
@@ -53,6 +55,18 @@ export default function ChatMessage({
   const displayText = isString
     ? (isBot && isLast ? displayed || content : content)
     : content
+
+  const copyMessage = async () => {
+    if (!isString) return
+    try {
+      await navigator.clipboard.writeText(content)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1600)
+    } catch {
+      // El portapapeles puede estar bloqueado fuera de localhost/HTTPS.
+      setCopied(false)
+    }
+  }
 
   const bubble = isUser
     ? 'bg-gradient-to-br from-teal-600 to-teal-700 text-white rounded-2xl rounded-br-md shadow-sm shadow-teal-900/20'
@@ -87,7 +101,7 @@ export default function ChatMessage({
       className={`flex ${align} gap-2.5 px-4 ${isLast ? '' : 'mb-3'}`}
       role="listitem"
       aria-label={`Mensaje de ${
-        isAssistant
+        isBot
           ? 'AnemIA'
           : isUser
             ? 'usuario'
@@ -99,46 +113,56 @@ export default function ChatMessage({
 
       {!isUser && !isSystem && (
         <div className="mt-5 flex-shrink-0">
-          {isAssistant ? (
-            <BrandMark
-              size={30}
-              animated={false}
-              idle={false}
-            />
-          ) : (
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-500 text-white shadow-sm">
-              <Cpu size={14} />
-            </span>
-          )}
+          <BrandMark
+            size={30}
+            animated={false}
+            idle={false}
+          />
         </div>
       )}
 
       <div className={`min-w-0 ${isUser ? 'flex flex-col items-end' : ''} max-w-[82%]`}>
 
-        {isAssistant && (
-          <span className="mb-1 ml-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+        {isBot && (
+          <span className="mb-1 ml-1 block text-[11px] font-bold tracking-wide text-slate-500 dark:text-teal-300">
             AnemIA
           </span>
         )}
 
-        <div className={`px-4 py-3 text-sm leading-relaxed ${bubble}`}>
+        <div className={`group/message flex items-end gap-1.5 ${isUser ? 'flex-row' : ''}`}>
 
-          {typeof displayText === 'string' ? (
-            <div
-              className="break-words"
-              dangerouslySetInnerHTML={renderMarkdown(displayText)}
-            />
-          ) : (
-            displayText
+          {isUser && isString && (
+            <button
+              type="button"
+              onClick={() => void copyMessage()}
+              aria-label={copied ? 'Mensaje copiado' : 'Copiar mensaje'}
+              title={copied ? 'Copiado' : 'Copiar mensaje'}
+              className="mb-1 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-slate-400 opacity-60 transition hover:bg-slate-100 hover:text-teal-700 hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 dark:text-slate-500 dark:hover:bg-white/10 dark:hover:text-teal-300"
+            >
+              {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+              <span className="sr-only">{copied ? 'Copiado' : 'Copiar mensaje'}</span>
+            </button>
           )}
 
-          {!done && isBot && isLast && (
-            <span
-              className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-teal-500 align-text-bottom"
-              aria-hidden="true"
-            />
-          )}
+          <div className={`px-4 py-3 text-sm leading-relaxed ${bubble}`}>
 
+            {typeof displayText === 'string' ? (
+              <div
+                className="break-words"
+                dangerouslySetInnerHTML={renderMarkdown(displayText)}
+              />
+            ) : (
+              displayText
+            )}
+
+            {!done && isBot && isLast && (
+              <span
+                className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-teal-500 align-text-bottom"
+                aria-hidden="true"
+              />
+            )}
+
+          </div>
         </div>
 
       </div>

@@ -14,6 +14,11 @@ export type CaseActionKey = 'example' | 'new' | 'analyze' | 'agents' | 'pdf' | '
 
 export type CaseHandlers = Record<CaseActionKey, () => void>
 
+export interface ConversationMutationHandlers {
+  renameActive: (title: string) => void
+  discardActive: () => void
+}
+
 export interface CaseStatus {
   loading: boolean
   hasReport: boolean
@@ -45,6 +50,10 @@ interface CaseActionsState {
   registerHandlers: (handlers: CaseHandlers | null) => void
   /** La página de Chat registra su `loadConversation` para la lista de recientes. */
   registerSelect: (fn: ((id: string) => void) | null) => void
+  /** Sincroniza cambios hechos desde el menú de la conversación activa. */
+  registerConversationMutations: (handlers: ConversationMutationHandlers | null) => void
+  renameActiveConversation: (title: string) => void
+  discardActiveConversation: () => void
   setActiveConversationId: (id: string) => void
   setStatus: (status: CaseStatus) => void
 }
@@ -57,6 +66,9 @@ const CaseActionsContext = createContext<CaseActionsState>({
   selectConversation: () => {},
   registerHandlers: () => {},
   registerSelect: () => {},
+  registerConversationMutations: () => {},
+  renameActiveConversation: () => {},
+  discardActiveConversation: () => {},
   setActiveConversationId: () => {},
   setStatus: () => {},
 })
@@ -81,6 +93,7 @@ export function CaseActionsProvider({ children }: { children: ReactNode }) {
   const handlersRef = useRef<CaseHandlers | null>(null)
   const pendingRef = useRef<CaseActionKey | null>(null)
   const selectRef = useRef<((id: string) => void) | null>(null)
+  const mutationRef = useRef<ConversationMutationHandlers | null>(null)
   const pendingSelectRef = useRef<string | null>(null)
   const [available, setAvailable] = useState(false)
   const [status, setStatusState] = useState<CaseStatus>(DEFAULT_STATUS)
@@ -104,6 +117,25 @@ export function CaseActionsProvider({ children }: { children: ReactNode }) {
       fn(id)
     }
   }, [])
+
+  const registerConversationMutations = useCallback((handlers: ConversationMutationHandlers | null) => {
+    mutationRef.current = handlers
+  }, [])
+
+  const renameActiveConversation = useCallback((title: string) => {
+    mutationRef.current?.renameActive(title)
+  }, [])
+
+  const discardActiveConversation = useCallback(() => {
+    if (mutationRef.current) {
+      mutationRef.current.discardActive()
+      return
+    }
+    // Si Chat no está montado, deja preparada una conversación nueva al volver.
+    pendingRef.current = 'new'
+    setActiveConversationIdState('')
+    navigate('/chat')
+  }, [navigate])
 
   const setActiveConversationId = useCallback((id: string) => {
     setActiveConversationIdState((prev) => (prev === id ? prev : id))
@@ -149,6 +181,9 @@ export function CaseActionsProvider({ children }: { children: ReactNode }) {
         selectConversation,
         registerHandlers,
         registerSelect,
+        registerConversationMutations,
+        renameActiveConversation,
+        discardActiveConversation,
         setActiveConversationId,
         setStatus,
       }}

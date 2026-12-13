@@ -30,25 +30,25 @@ export default function ClinicalResultPanel({ report, agents, onBack }: Props) {
   const reduce = useReducedMotion()
 
   return (
-    <div className="flex h-full flex-col bg-white">
-      <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-3">
+    <div className="flex h-full flex-col bg-white dark:bg-slate-900">
+      <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-3 dark:border-white/10">
         {onBack && (
           <button
             type="button"
             onClick={onBack}
             aria-label="Volver al chat"
-            className="-ml-1 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
+            className="-ml-1 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
           >
             <ArrowLeft size={17} />
           </button>
         )}
         <Activity size={15} className="text-teal-600" />
-        <h2 className="text-sm font-semibold text-slate-700">Resultados clínicos</h2>
+        <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-100">Resultados clínicos</h2>
         {onBack && (
           <button
             type="button"
             onClick={onBack}
-            className="ml-auto rounded-lg px-2.5 py-1 text-xs font-medium text-teal-700 transition hover:bg-teal-50"
+            className="ml-auto rounded-lg px-2.5 py-1 text-xs font-medium text-teal-700 transition hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-500/10"
           >
             Volver al chat
           </button>
@@ -63,7 +63,7 @@ export default function ClinicalResultPanel({ report, agents, onBack }: Props) {
 
       {/* Pestañas con indicador animado compartido */}
       <LayoutGroup>
-        <div className="flex gap-0.5 border-b border-slate-200 px-2 py-2" role="tablist">
+        <div className="flex gap-0.5 border-b border-slate-200 px-2 py-2 dark:border-white/10" role="tablist">
           {TABS.map((t) => {
             const active = t.id === tab
             const Icon = t.icon
@@ -74,13 +74,13 @@ export default function ClinicalResultPanel({ report, agents, onBack }: Props) {
                 aria-selected={active}
                 onClick={() => setTab(t.id)}
                 className={`relative flex flex-1 flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-[10px] font-medium transition ${
-                  active ? 'text-teal-700' : 'text-slate-400 hover:text-slate-600'
+                  active ? 'text-teal-700 dark:text-teal-300' : 'text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-200'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="panel-tab"
-                    className="absolute inset-0 rounded-lg bg-teal-50"
+                    className="absolute inset-0 rounded-lg bg-teal-50 dark:bg-teal-500/10"
                     transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 34 }}
                   />
                 )}
@@ -92,7 +92,8 @@ export default function ClinicalResultPanel({ report, agents, onBack }: Props) {
         </div>
       </LayoutGroup>
 
-      <div className="flex-1 overflow-y-auto p-4">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+        <div className="mx-auto h-full w-full max-w-4xl">
         {!report?.ok ? (
           <EmptyState />
         ) : (
@@ -109,6 +110,7 @@ export default function ClinicalResultPanel({ report, agents, onBack }: Props) {
             {tab === 'pdf' && <PdfTab report={report} />}
           </motion.div>
         )}
+        </div>
       </div>
     </div>
   )

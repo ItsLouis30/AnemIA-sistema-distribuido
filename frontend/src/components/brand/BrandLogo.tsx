@@ -133,11 +133,11 @@ export default function BrandLogo({
       <BrandMark size={size} animated={animated} idle={idle} title={showWordmark ? undefined : title} />
       {showWordmark && (
         <span className="min-w-0 leading-none">
-          <span className={`block font-extrabold tracking-tightest text-slate-800 ${wordmarkScale[wordmarkSize]}`}>
-            Anem<span className="text-teal-600">IA</span>
+          <span className={`block font-extrabold tracking-tightest text-slate-800 dark:text-slate-100 ${wordmarkScale[wordmarkSize]}`}>
+            Anem<span className="text-teal-600 dark:text-teal-300">IA</span>
           </span>
           {subtitle && (
-            <span className="mt-1 block truncate text-[11px] font-medium leading-none text-slate-400">
+            <span className="mt-1 block truncate text-[11px] font-medium leading-none text-slate-400 dark:text-slate-300">
               {subtitle}
             </span>
           )}

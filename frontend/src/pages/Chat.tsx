@@ -38,11 +38,18 @@ export default function Chat() {
     loadExampleCase,
     startNewConversation,
     loadConversation,
+    renameActive,
     conversationId,
     handleSendMessage,
   } = useChat()
 
-  const { registerHandlers, setStatus, registerSelect, setActiveConversationId } = useCaseActions()
+  const {
+    registerHandlers,
+    setStatus,
+    registerSelect,
+    registerConversationMutations,
+    setActiveConversationId,
+  } = useCaseActions()
   const { generating, downloadPdf } = useClinicalPdf()
   const reduce = useReducedMotion()
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -112,6 +119,15 @@ export default function Chat() {
     registerSelect((id) => void loadConversation(id))
     return () => registerSelect(null)
   }, [registerSelect, loadConversation])
+
+  // Mantiene el título y el estado activo coordinados con el menú del sidebar.
+  useEffect(() => {
+    registerConversationMutations({
+      renameActive,
+      discardActive: startNewConversation,
+    })
+    return () => registerConversationMutations(null)
+  }, [registerConversationMutations, renameActive, startNewConversation])
 
   // Publica la conversación activa para resaltarla en la lista de recientes.
   useEffect(() => {
@@ -215,18 +231,28 @@ export default function Chat() {
         </div>
       </ChatLayout>
 
-      {/* Resultados clínicos a PANTALLA COMPLETA (al pulsar «Ver agentes»). */}
+      {/* Resultados clínicos en un panel centrado y legible en escritorio. */}
       {resultsOpen && (
         <motion.div
-          className="fixed inset-0 z-[60] flex flex-col bg-white dark:bg-slate-900"
-          initial={{ opacity: 0, y: reduce ? 0 : 12 }}
-          animate={{ opacity: 1, y: 0 }}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/45 p-0 backdrop-blur-sm sm:p-4 lg:p-8"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           transition={{ duration: reduce ? 0 : 0.2, ease: 'easeOut' }}
           role="dialog"
           aria-modal="true"
           aria-label="Resultados clínicos"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setResultsOpen(false)
+          }}
         >
-          <ClinicalResultPanel report={report} agents={agents} onBack={() => setResultsOpen(false)} />
+          <motion.div
+            className="h-full w-full overflow-hidden bg-white shadow-2xl dark:bg-slate-900 sm:h-[min(88vh,820px)] sm:max-w-5xl sm:rounded-2xl sm:ring-1 sm:ring-white/15"
+            initial={reduce ? false : { opacity: 0, y: 16, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: reduce ? 0 : 0.22, ease: 'easeOut' }}
+          >
+            <ClinicalResultPanel report={report} agents={agents} onBack={() => setResultsOpen(false)} />
+          </motion.div>
         </motion.div>
       )}
 
