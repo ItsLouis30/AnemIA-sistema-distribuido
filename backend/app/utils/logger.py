@@ -40,6 +40,10 @@ def setup_logging(level: int = logging.INFO) -> None:
     root = logging.getLogger()
     root.setLevel(level)
     root.addHandler(handler)
+    # Evita que URLs con credenciales en query string (p. ej. Gemini) se
+    # impriman completas en los logs informativos del contenedor.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
     _CONFIGURED = True
 
 

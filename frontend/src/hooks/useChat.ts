@@ -8,6 +8,7 @@ import {
   serializeMessages,
 } from '../lib/conversation'
 import { loadLocal, saveLocal, STORAGE_KEYS } from '../lib/storage'
+import { formatApiError } from '../lib/apiError'
 import type {
   AgentDescriptor,
   AgentRunReport,
@@ -308,12 +309,13 @@ export function useChat() {
         setShowForm(true)
       }
     } catch (err: any) {
-      const detail = err?.response?.data?.detail || err?.message || 'Error de conexión con el backend.'
+      setMessages(prev => prev.filter(m => m.id !== processingMsg.id))
+      const detail = formatApiError(err, 'No se pudo procesar el caso clínico.')
       addMessage({
         role: 'system',
         content: `⚠ Error: ${detail}`,
       })
-      setError(`Error de conexión con el backend: ${detail}`)
+      setError(`No se pudo procesar el caso: ${detail}`)
       setShowForm(true)
     } finally {
       setLoading(false)
@@ -438,10 +440,7 @@ export function useChat() {
 
       setShowTyping(false)
 
-      const detail =
-        err?.response?.data?.detail ||
-        err?.message ||
-        'Error al comunicarse con Gemini.'
+      const detail = formatApiError(err, 'Error al comunicarse con Gemini.')
 
       addMessage({
         role: 'system',

@@ -47,10 +47,14 @@ export default function ClinicalFormCard({ value, onChange, onSubmit, onLoadExam
     if (!value.Prov_EESS) errs.push('Provincia EESS')
     if (!value.Dist_EESS) errs.push('Distrito EESS')
     if (value.EdadMeses < 6 || value.EdadMeses >= 60) errs.push('Edad: de 6 a menos de 60 meses')
-    if (!value.Hemoglobina || value.Hemoglobina <= 0) errs.push('Hemoglobina')
+    if (!value.Hemoglobina || value.Hemoglobina <= 0 || value.Hemoglobina > 25) {
+      errs.push('Hemoglobina: mayor que 0 y máximo 25 g/dL')
+    }
     if (!value.ProvinciaREN) errs.push('Provincia REN')
     if (!value.DistritoREN) errs.push('Distrito REN')
-    if (!value.AlturaREN || value.AlturaREN <= 0) errs.push('Altitud de residencia')
+    if (!value.AlturaREN || value.AlturaREN <= 0 || value.AlturaREN > 6000) {
+      errs.push('Altitud de residencia: de 1 a 6000 m.s.n.m.')
+    }
     setErrors(errs)
     if (errs.length > 0) {
       formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -104,7 +108,7 @@ export default function ClinicalFormCard({ value, onChange, onSubmit, onLoadExam
               <option value="M">Masculino (M)</option>
             </select>
           </div>
-          <InputField label="Edad (meses, 6 a <60)" value={value.EdadMeses} onChange={(v) => onChange({ EdadMeses: parseFloat(v) || 0 })} type="number" step="0.01" placeholder="ej. 53.62" disabled={loading} mono />
+          <InputField label="Edad (meses, 6 a <60)" value={value.EdadMeses} onChange={(v) => onChange({ EdadMeses: parseFloat(v) || 0 })} type="number" min="6" max="59.99" step="0.01" placeholder="ej. 53.62" disabled={loading} mono />
         </div>
 
         <SectionTitle icon={Shield} text="Programas y controles sociales" />
@@ -119,7 +123,7 @@ export default function ClinicalFormCard({ value, onChange, onSubmit, onLoadExam
         </div>
 
         <SectionTitle icon={TestTube} text="Datos clínicos" />
-        <InputField label="Hemoglobina observada (g/dL)" value={value.Hemoglobina} onChange={(v) => onChange({ Hemoglobina: parseFloat(v) || 0 })} type="number" step="0.1" placeholder="ej. 13.7" suffix="g/dL" disabled={loading} mono />
+        <InputField label="Hemoglobina observada (g/dL, máximo 25)" value={value.Hemoglobina} onChange={(v) => onChange({ Hemoglobina: parseFloat(v) || 0 })} type="number" min="0.1" max="25" step="0.1" placeholder="ej. 13.7" suffix="g/dL" disabled={loading} mono />
 
         <SectionTitle icon={Home} text="Residencia del niño (REN)" />
         <div className="grid grid-cols-2 gap-2">
@@ -133,7 +137,7 @@ export default function ClinicalFormCard({ value, onChange, onSubmit, onLoadExam
             disabled={loading}
           />
         </div>
-        <InputField label="Altitud residencia (m.s.n.m.)" value={value.AlturaREN} onChange={(v) => onChange({ AlturaREN: parseFloat(v) || 0 })} type="number" step="1" placeholder="Automático" suffix="msnm" disabled={loading} mono />
+        <InputField label="Altitud residencia (m.s.n.m.)" value={value.AlturaREN} onChange={(v) => onChange({ AlturaREN: parseFloat(v) || 0 })} type="number" min="1" max="6000" step="1" placeholder="Automático" suffix="msnm" disabled={loading} mono />
 
         <SectionTitle icon={Cpu} text="Modelo de Machine Learning" />
         <div className="grid grid-cols-2 gap-2">
@@ -149,7 +153,7 @@ export default function ClinicalFormCard({ value, onChange, onSubmit, onLoadExam
               className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[10px] text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
               role="alert"
             >
-              <strong>Campos obligatorios:</strong> {errors.join(', ')}
+              <strong>Revisa los siguientes datos:</strong> {errors.join(', ')}
             </motion.div>
           )}
           <button onClick={handleSubmit} disabled={loading} className="btn-primary w-full py-2.5 text-sm">
@@ -203,14 +207,16 @@ function SelectField({
 }
 
 function InputField({
-  label, value, onChange, type = 'text', step, placeholder, suffix, disabled, mono,
-}: { label: string; value: string | number; onChange: (v: string) => void; type?: string; step?: string; placeholder?: string; suffix?: string; disabled?: boolean; mono?: boolean }) {
+  label, value, onChange, type = 'text', min, max, step, placeholder, suffix, disabled, mono,
+}: { label: string; value: string | number; onChange: (v: string) => void; type?: string; min?: string; max?: string; step?: string; placeholder?: string; suffix?: string; disabled?: boolean; mono?: boolean }) {
   return (
     <div>
       <FieldLabel>{label}</FieldLabel>
       <div className="relative">
         <input
           type={type}
+          min={min}
+          max={max}
           step={step}
           className={`input text-xs ${suffix ? 'pr-12' : ''} ${mono ? 'font-data' : ''}`}
           value={value || ''}
